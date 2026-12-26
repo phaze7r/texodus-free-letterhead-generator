@@ -1,5 +1,5 @@
 'use client';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import SignatureCanvas from 'react-signature-canvas';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,14 @@ export function SignaturePad({ signature, setSignature, employeeName }: Signatur
   const fileInputRef = useRef<HTMLInputElement>(null);
   const sigCanvas = useRef<SignatureCanvas>(null);
   const { toast } = useToast();
+  // A new width (phone rotated) needs a fresh canvas, or ink lands away from the finger.
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const onResize = () => setWidth(window.innerWidth);
+    onResize();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -157,7 +165,7 @@ export function SignaturePad({ signature, setSignature, employeeName }: Signatur
           ) : signature ? (
             <div className="relative group w-fit mx-auto">
               <Image src={signature} alt="Signature" width={200} height={100} className="mx-auto object-contain h-24" />
-              <div className="absolute -top-2 -right-2 flex flex-col gap-2 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100">
+              <div className="absolute -top-2 -right-10 flex flex-col gap-2 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-within:!opacity-100">
                 <Button
                     variant="destructive"
                     size="icon"
@@ -188,6 +196,7 @@ export function SignaturePad({ signature, setSignature, employeeName }: Signatur
                 <TabsContent value="draw" className="mt-4">
                     <div className="flex flex-col items-center justify-center space-y-2">
                         <SignatureCanvas
+                            key={width}
                             ref={sigCanvas}
                             penColor='#063970'
                             // Phones resize the window when the address bar moves; keep the drawing.

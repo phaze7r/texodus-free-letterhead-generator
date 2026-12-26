@@ -25,7 +25,7 @@ Dev and build both need `.env.local` (see `.env.example`) pointing at a Supabase
 
 **Two times data is read.** `src/lib/content.ts` is used in both:
 - At build time: blog pages, site metadata, sitemap and `robots.txt` are baked into the HTML. A failed read throws, so an empty site is never published.
-- In the browser: the home page counter settings, the contact form, the `log_letter` RPC and the whole `/mashar` admin dashboard (`src/lib/admin.ts`).
+- In the browser: the home page counter settings, the contact form, the `log_letter` RPC and the admin dashboard (`src/lib/admin.ts`).
 
 **Security is in the database.** Row-level security and column grants are what protect data; the admin check in the UI is only UX. An admin is a row in `public.admins`, not merely a signed-in user. RLS hides rows instead of raising errors, so admin writes chain `.select('id')` and treat an empty result as "Not authorized". `site_settings` is publicly readable, so never put a private value in it.
 

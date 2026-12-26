@@ -15,7 +15,7 @@ Free letterheads for businesses: pick a template and a design, sign, and downloa
 - 16 letter templates (hiring, certificates, career changes, conduct and exit, business) that fill in names, company and date
 - Three page designs (Classic, Modern, Minimal) with your own accent colour
 - Logo upload, and drawn, typed or uploaded signatures
-- Blog, contact form and admin dashboard
+- Blog and contact form
 
 ## Tech Stack
 
@@ -50,8 +50,6 @@ Needs Node.js 22.
 3. Add these **build** variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
    and `NEXT_PUBLIC_SITE_URL` (the address the site is served from).
 4. Optional: add your domain under **Custom domains**.
-
-The dashboard is at `/mashar`.
 
 ### 3. Rebuild when you publish (needed for blog posts)
 Pages are built ahead of time, so changes to posts or SEO settings need a rebuild.

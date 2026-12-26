@@ -68,7 +68,7 @@ export function LogoUpload({ logo, setLogo }: LogoUploadProps) {
               <Button
                 variant="destructive"
                 size="icon"
-                className="absolute -top-2 -right-2 h-6 w-6 rounded-full md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+                className="absolute -top-2 -right-10 h-6 w-6 rounded-full [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:!opacity-100"
                 onClick={handleClear}
               >
                 <Trash2 className="h-4 w-4" />

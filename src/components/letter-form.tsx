@@ -1,30 +1,22 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Card, CardContent } from '@/components/ui/card';
+import { useState } from 'react';
+import { Check, Download, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import { letterTemplates, templateGroups } from '@/lib/letters';
+import { cn } from '@/lib/utils';
 import type { LetterDetails } from '@/lib/types';
-import { ScrollArea } from './ui/scroll-area';
 import { LogoUpload } from './logo-upload';
-import { Separator } from './ui/separator';
-import { Skeleton } from './ui/skeleton';
 
-const SignaturePad = dynamic(() => import('./signature-pad').then(mod => mod.SignaturePad), {
+const SignaturePad = dynamic(() => import('./signature-pad').then((mod) => mod.SignaturePad), {
   ssr: false,
-  loading: () => (
-    <div className="space-y-2">
-      <Label>Your Signature</Label>
-      <Skeleton className="h-56 w-full" />
-    </div>
-  ),
+  loading: () => <Skeleton className="h-56 w-full" />,
 });
-
-
-import { Button } from './ui/button';
-import { Download, Loader2 } from 'lucide-react';
-import { TemplatePicker } from './template-picker';
 
 interface LetterFormProps {
   details: LetterDetails;
@@ -37,115 +29,106 @@ interface LetterFormProps {
   stillNeeded: string[];
 }
 
+function Step({ n, title, done, children }: { n: number; title: string; done: boolean; children: React.ReactNode }) {
+  return (
+    <section className="border-b py-6 first:pt-0 space-y-4" aria-labelledby={`step-${n}`}>
+      <h2 id={`step-${n}`} className="flex items-center gap-3 text-base font-bold">
+        <span className={cn('flex h-7 w-7 items-center justify-center rounded-full text-sm', done ? 'bg-primary text-primary-foreground' : 'border')}>
+          {done ? <Check className="h-4 w-4" aria-label="Done" /> : n}
+        </span>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
 export function LetterForm({ details, setDetails, signature, setSignature, handleDownload, isDownloading, onPickTemplate, stillNeeded }: LetterFormProps) {
+  const current = letterTemplates.find((t) => t.body === details.letterBody);
+  const [group, setGroup] = useState(templateGroups[0]);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setDetails(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    setDetails((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const setLogo = (logo: string | null) => {
-    setDetails(prev => ({ ...prev, companyLogo: logo }));
-  }
+  const field = (id: keyof LetterDetails, label: string, placeholder: string, required = false, className = '') => (
+    <div className={cn('space-y-1.5', className)}>
+      <Label htmlFor={id}>{label}{required && <span className="text-destructive"> *</span>}</Label>
+      <Input id={id} name={id} value={details[id] ?? ''} onChange={handleChange} placeholder={placeholder} required={required} />
+    </div>
+  );
 
   return (
-    <Card className='border-none shadow-none'>
-      <CardContent className="p-0">
-            <div className="space-y-6">
-                <div className="space-y-6 p-3 sm:p-4 border rounded-lg">
-                    <h3 className="font-medium">Company Details</h3>
-                    <LogoUpload logo={details.companyLogo} setLogo={setLogo} />
-                    <div className="space-y-2">
-                        <Label htmlFor="companyName">Company Name <span className="text-destructive">*</span></Label>
-                        <Input id="companyName" name="companyName" value={details.companyName} onChange={handleChange} placeholder="e.g. Texodus Tech Solutions" required/>
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="companyAddress">Company Address <span className="text-destructive">*</span></Label>
-                        <Input id="companyAddress" name="companyAddress" value={details.companyAddress} onChange={handleChange} placeholder="e.g. 123 Business Rd, Suite 100, City" required/>
-                    </div>
-                </div>
+    <div>
+      <Step n={1} title="Pick a letter" done={!!details.letterBody}>
+        <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Kind of letter">
+          {templateGroups.map((g) => (
+            <button key={g} type="button" aria-pressed={g === group} onClick={() => setGroup(g)}
+              className={cn('flex-auto rounded-md px-3 py-1.5 text-sm', g === group ? 'bg-card font-bold shadow-sm' : 'text-muted-foreground')}>
+              {g}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {letterTemplates.filter((t) => t.group === group).map((t) => (
+            <button key={t.name} type="button" aria-pressed={t === current} onClick={() => onPickTemplate(t.name)}
+              className={cn('rounded-lg border px-3 py-2.5 text-left text-sm', t === current ? 'border-primary bg-primary text-primary-foreground' : 'hover:border-primary')}>
+              {t.name}
+            </button>
+          ))}
+        </div>
+      </Step>
 
-                <Separator />
+      <Step n={2} title="Your company" done={!!details.companyName && !!details.companyAddress}>
+        <LogoUpload logo={details.companyLogo} setLogo={(companyLogo) => setDetails((prev) => ({ ...prev, companyLogo }))} />
+        {field('companyName', 'Company name', 'Texodus Tech Solutions', true)}
+        {field('companyAddress', 'Company address', '123 Business Rd, Suite 100, City', true)}
+      </Step>
 
-                <div className="space-y-4 p-3 sm:p-4 border rounded-lg">
-                  <h3 className="font-medium">Your Details (Sender)</h3>
-                   <div className="space-y-2">
-                    <Label htmlFor="employeeName">Your Name <span className="text-destructive">*</span></Label>
-                    <Input id="employeeName" name="employeeName" value={details.employeeName} onChange={handleChange} placeholder="e.g. John Doe" required />
-                    </div>
-                    <div className="space-y-2">
-                    <Label htmlFor="employeeTitle">Your Title <span className="text-destructive">*</span></Label>
-                    <Input id="employeeTitle" name="employeeTitle" value={details.employeeTitle} onChange={handleChange} placeholder="e.g. CEO / Manager" required />
-                    </div>
-                    <div className="space-y-2">
-                    <Label htmlFor="employeeEmail">Your Email <span className="text-destructive">*</span></Label>
-                    <Input id="employeeEmail" name="employeeEmail" value={details.employeeEmail} onChange={handleChange} placeholder="e.g. youremail@example.com" required />
-                    </div>
-                    <div className="space-y-2">
-                    <Label htmlFor="employeePhone">Your Phone</Label>
-                    <Input id="employeePhone" name="employeePhone" value={details.employeePhone} onChange={handleChange} placeholder="e.g. (123) 456-7890" />
-                    </div>
-                    <div className="space-y-2">
-                    <Label htmlFor="employeeWebsite">Your Website</Label>
-                    <Input id="employeeWebsite" name="employeeWebsite" value={details.employeeWebsite} onChange={handleChange} placeholder="e.g. www.your-website.com" />
-                    </div>
-                </div>
+      <Step n={3} title="From and to" done={!!(details.employeeName && details.employeeTitle && details.employeeEmail && details.employerName && details.employerDesignation)}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {field('employeeName', 'Your name', 'John Doe', true)}
+          {field('employeeTitle', 'Your title', 'CEO', true)}
+          {field('employeeEmail', 'Your email', 'you@example.com', true, 'sm:col-span-2')}
+          {field('employeePhone', 'Your phone', 'Optional')}
+          {field('employeeWebsite', 'Your website', 'Optional')}
+          {field('employerName', 'Recipient name', 'Jane Smith', true)}
+          {field('employerDesignation', 'Recipient role', 'Software Engineer', true)}
+        </div>
+      </Step>
 
-                <Separator />
+      <Step n={4} title="Words and style" done={!!details.letterBody}>
+        <div className="space-y-1.5">
+          <Label htmlFor="letterBody">Letter text<span className="text-destructive"> *</span></Label>
+          <Textarea id="letterBody" name="letterBody" value={details.letterBody} onChange={handleChange} rows={9} required
+            placeholder="Pick a letter above or type your own. [Recipient Name], [Company Name] and [Date] fill in automatically." />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {(['classic', 'modern', 'minimal'] as const).map((design) => (
+            <Button key={design} type="button" size="sm" className="capitalize" aria-pressed={details.design === design}
+              variant={details.design === design ? 'default' : 'outline'} onClick={() => setDetails((prev) => ({ ...prev, design }))}>
+              {design}
+            </Button>
+          ))}
+          <Label htmlFor="accent" className="ml-auto">Accent</Label>
+          <input id="accent" name="accent" type="color" value={details.accent} onChange={handleChange} className="h-9 w-12 rounded border bg-transparent" />
+        </div>
+      </Step>
 
-                <div className="space-y-4 p-3 sm:p-4 border rounded-lg">
-                  <h3 className="font-medium">Recipient Details</h3>
-                   <div className="space-y-2">
-                    <Label htmlFor="employerName">Recipient Name <span className="text-destructive">*</span></Label>
-                    <Input id="employerName" name="employerName" value={details.employerName} onChange={handleChange} placeholder="e.g. Jane Smith" required />
-                    </div>
-                    <div className="space-y-2">
-                    <Label htmlFor="employerDesignation">Recipient Designation <span className="text-destructive">*</span></Label>
-                    <Input id="employerDesignation" name="employerDesignation" value={details.employerDesignation} onChange={handleChange} placeholder="e.g. Software Engineer" required />
-                    </div>
-                </div>
+      <Step n={5} title="Sign it" done={!!signature}>
+        <SignaturePad signature={signature} setSignature={setSignature} employeeName={details.employeeName} />
+      </Step>
 
-                <Separator />
-                
-                <div className="space-y-4 p-3 sm:p-4 border rounded-lg">
-                  <h3 className="font-medium">Page Design</h3>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {(['classic', 'modern', 'minimal'] as const).map((design) => (
-                      <Button key={design} type="button" size="sm" className="capitalize" aria-pressed={details.design === design}
-                        variant={details.design === design ? 'default' : 'outline'}
-                        onClick={() => setDetails(prev => ({ ...prev, design }))}>
-                        {design}
-                      </Button>
-                    ))}
-                    <Label htmlFor="accent" className="ml-auto">Accent</Label>
-                    <input id="accent" name="accent" type="color" value={details.accent} onChange={handleChange} className="h-9 w-12 rounded border bg-transparent" />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="letterBody">Letter Body <span className="text-destructive">*</span></Label>
-                  <TemplatePicker body={details.letterBody} onPick={onPickTemplate} />
-                  <Textarea id="letterBody" name="letterBody" value={details.letterBody} onChange={handleChange} rows={10} placeholder="Type your letter content here... [Recipient Name], [Company Name] and [Date] fill in automatically." required />
-                </div>
-                
-                <SignaturePad signature={signature} setSignature={setSignature} employeeName={details.employeeName} />
-
-                <Button 
-                    onClick={handleDownload} 
-                    disabled={isDownloading} 
-                    size="lg" 
-                    className="w-full h-14 px-3 text-base sm:text-lg font-bold shadow-lg"
-                >
-                    {isDownloading ? (
-                        <Loader2 className="animate-spin mr-2" />
-                    ) : (
-                        <Download className="mr-2" />
-                    )}
-                    Generate & Download PDF
-                </Button>
-                <p className="text-sm text-muted-foreground" aria-live="polite">
-                  {stillNeeded.length ? `Still needed: ${stillNeeded.join(', ')}` : 'Ready to download.'}
-                </p>
-            </div>
-      </CardContent>
-    </Card>
+      {/* Stays on screen so the next thing to do is always visible. */}
+      <div className="sticky bottom-0 z-10 space-y-2 border-t bg-card py-3">
+        <Button onClick={handleDownload} disabled={isDownloading} size="lg" className="w-full h-12 font-bold">
+          {isDownloading ? <Loader2 className="animate-spin" /> : <Download />}
+          Generate & Download PDF
+        </Button>
+        <p className="truncate text-sm text-muted-foreground" aria-live="polite">
+          {stillNeeded.length ? `${stillNeeded.length} to go: ${stillNeeded.join(', ')}` : 'Ready to download.'}
+        </p>
+      </div>
+    </div>
   );
 }

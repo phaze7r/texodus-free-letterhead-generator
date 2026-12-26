@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- A letterhead sheet with a folded corner, carrying the Texodus triangle and T. -->
-  <path fill="#30363E" d="M9 2h34l12 12v48H9z"/>
-  <path fill="#D5DDD7" d="M43 2l12 12H43z"/>
-  <path fill="#FFFBE6" fill-rule="evenodd" transform="translate(15.3 18.9) scale(.0393)" d="M35 452 782 18V885Z M410 268H752L700 315H608V625L555 695V315H465Z"/>
+  <path fill="#0A0A0A" d="M9 2h34l12 12v48H9z"/>
+  <path fill="#9A9A9A" d="M43 2l12 12H43z"/>
+  <path fill="#FFFFFF" fill-rule="evenodd" transform="translate(15.3 18.9) scale(.0393)" d="M35 452 782 18V885Z M410 268H752L700 315H608V625L555 695V315H465Z"/>
 </svg>

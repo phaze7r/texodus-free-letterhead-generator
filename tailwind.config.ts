@@ -12,8 +12,8 @@ export default {
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
         serif: ['PT Serif', 'serif'],
-        body: ['PT Sans', 'sans-serif'],
-        headline: ['Jost', 'sans-serif'],
+        body: ['Inter', 'sans-serif'],
+        headline: ['Inter', 'sans-serif'],
         code: ['monospace'],
       },
       colors: {

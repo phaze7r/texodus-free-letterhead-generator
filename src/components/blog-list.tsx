@@ -18,7 +18,6 @@ export function BlogList({ posts }: BlogListProps) {
   if (posts.length === 0) {
       return (
         <div className="text-center py-20">
-            <img src="/photos/blog.jpg" alt="" width={1200} height={896} className="mx-auto mb-6 w-full max-w-md rounded-xl" />
             <p className="text-muted-foreground">No blog posts published yet. Stay tuned!</p>
         </div>
       )

@@ -6,7 +6,7 @@ import html2canvas from 'html2canvas';
 
 import { LetterForm } from '@/components/letter-form';
 import { LetterPreview } from '@/components/letter-preview';
-import { LetterHero } from '@/components/letter-hero';
+import { HomeCopy } from '@/components/home-copy';
 import { useTemplatePick } from '@/components/use-template-pick';
 import { Button } from '@/components/ui/button';
 import { Download, Loader2 } from 'lucide-react';
@@ -67,10 +67,6 @@ export default function LetterGeneratorPage() {
   const missingFields = requiredFields.filter((field) => !details[field.key as keyof LetterDetails]);
   const stillNeeded = [...missingFields.map((f) => f.label), ...(signature ? [] : ['Signature']), ...unfilled(fillLetter(details, date)).filter(() => !missingFields.length)];
 
-  function loadFromHero(name: string) {
-    pick(name);
-    document.getElementById('editor')!.scrollIntoView({ behavior: 'smooth' });
-  }
 
   const handleDownload = async () => {
     // Validation
@@ -163,38 +159,39 @@ export default function LetterGeneratorPage() {
   };
 
   return (
-    <div className="container mx-auto px-3 sm:px-6 lg:px-8 py-8 md:py-14">
+    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10">
       {dialog}
-      <LetterHero onUse={loadFromHero} />
+      <div className="mb-6 md:mb-8 space-y-2">
+        <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Free Online Letterhead Generator</h1>
+        <p className="text-muted-foreground">Pick a letter, fill in the blanks, sign and download. No account needed.</p>
+      </div>
 
-      <img src="/photos/desk.jpg" alt="" width={1920} height={823} loading="lazy" className="mb-12 md:mb-20 w-full rounded-xl object-cover aspect-[16/9] md:aspect-[21/9] object-right" />
-
-      <section id="editor" className="scroll-mt-24 rounded-xl border bg-card p-3 sm:p-6">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
-          <div className="md:col-span-2 min-w-0">
-            <LetterForm
-              details={details}
-              setDetails={setDetails}
-              signature={signature}
-              setSignature={setSignature}
-              handleDownload={handleDownload}
-              isDownloading={isDownloading}
-              onPickTemplate={pick}
-              stillNeeded={stillNeeded}
-            />
-          </div>
-          <div id="preview" className="md:col-span-3 min-w-0 scroll-mt-24">
-            {/* Stays in view while the form scrolls; narrow enough to fit the window's height. */}
-            <div className="md:sticky md:top-24 mx-auto w-full shadow-lg md:max-w-[calc((100vh-8rem)*0.707)]">
-              <LetterPreview ref={letterRef} details={details} signature={signature} date={date} />
-            </div>
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,440px)_1fr] gap-6 items-stretch">
+        <div className="min-w-0 rounded-xl border bg-card p-4 sm:p-6">
+          <LetterForm
+            details={details}
+            setDetails={setDetails}
+            signature={signature}
+            setSignature={setSignature}
+            handleDownload={handleDownload}
+            isDownloading={isDownloading}
+            onPickTemplate={pick}
+            stillNeeded={stillNeeded}
+          />
+        </div>
+        <div className="min-w-0 rounded-xl bg-muted p-3 sm:p-6">
+          {/* Stays in view while the form scrolls; narrow enough to fit the window's height. */}
+          <div className="lg:sticky lg:top-24 mx-auto w-full shadow-md lg:max-w-[calc((100vh-9rem)*0.707)]">
+            <LetterPreview ref={letterRef} details={details} signature={signature} date={date} />
           </div>
         </div>
-      </section>
+      </div>
 
       {settings?.showCounter && (
         <StatsBanner total={settings.totalGenerated} />
       )}
+
+      <HomeCopy />
     </div>
   );
 }

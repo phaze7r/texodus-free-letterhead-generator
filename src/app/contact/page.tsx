@@ -19,7 +19,7 @@ export default function ContactPage() {
               </div>
               <div>
                 <p className="font-medium text-sm text-muted-foreground">Email us at</p>
-                <p className="text-lg">faizan@texodus.tech</p>
+                <p className="text-lg"><a href="mailto:hello@texodus.tech" className="underline">hello@texodus.tech</a></p>
               </div>
             </div>
 

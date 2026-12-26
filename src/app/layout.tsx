@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: settings.metaTitle,
       description: settings.metaDescription,
       url: SITE_URL,
-      siteName: 'Texodus',
+      siteName: 'Texodus Letterhead Generator',
       locale: 'en_US',
       type: 'website',
     },

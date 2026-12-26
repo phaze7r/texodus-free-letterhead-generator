@@ -14,6 +14,7 @@ import type { LetterDetails } from '@/lib/types';
 import { fillLetter, unfilled } from '@/lib/letters';
 import { getSiteSettings, type SiteSettings } from '@/lib/content';
 import { supabase } from '@/lib/supabase';
+import { captchaToken } from '@/lib/captcha';
 import { StatsBanner } from '@/components/stats-banner';
 import { useToast } from '@/hooks/use-toast';
 
@@ -105,18 +106,18 @@ export default function LetterGeneratorPage() {
     setIsDownloading(true);
     
     try {
-        // Logging must never stop someone from getting their letter.
-        try {
-            const { error } = await supabase().rpc('log_letter', {
-                company_name: details.companyName,
-                employee_name: details.employeeName,
-                employee_email: details.employeeEmail,
-                employee_website: details.employeeWebsite || null,
-            });
-            if (error) throw error;
-        } catch (error) {
-            console.error('Failed to log letter:', error);
-        }
+        // Logged in the background: neither it nor its bot check may delay the download.
+        const { companyName, employeeName, employeeEmail, employeeWebsite } = details;
+        captchaToken()
+            .then((captcha) => supabase().rpc('log_letter_checked', {
+                company_name: companyName,
+                employee_name: employeeName,
+                employee_email: employeeEmail,
+                employee_website: employeeWebsite || null,
+                captcha,
+            }))
+            .then(({ error }) => { if (error) throw error; })
+            .catch((error) => console.error('Failed to log letter:', error));
 
         const canvas = await html2canvas(element as HTMLElement, {
             scale: 3,
@@ -165,6 +166,8 @@ export default function LetterGeneratorPage() {
         <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Free Online Letterhead Generator</h1>
         <p className="text-muted-foreground">Pick a letter, fill in the blanks, sign and download. No account needed.</p>
       </div>
+
+      <img src="/photos/desk.jpg" alt="" width={1600} height={700} className="mb-6 md:mb-8 h-36 sm:h-52 md:h-64 w-full rounded-xl object-cover" />
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,440px)_1fr] gap-6 items-stretch">
         <div className="min-w-0 rounded-xl border bg-card p-4 sm:p-6">

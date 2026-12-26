@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/lib/supabase';
+import { captchaToken } from '@/lib/captcha';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
@@ -45,7 +46,8 @@ export function ContactForm() {
         // Bots fill in the hidden field; let them think it worked.
         if (!values.honeypot) {
             const { name, whatsapp, message } = values;
-            const { error } = await supabase().from('contact_messages').insert({ name, whatsapp, message });
+            const captcha = await captchaToken();
+            const { error } = await supabase().rpc('send_contact_message', { name, whatsapp, message, captcha });
             if (error) throw new Error('Failed to send message. Please try again later.');
         }
         toast({

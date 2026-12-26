@@ -6,20 +6,23 @@ Free letterheads for businesses: pick a template and a design, sign, and downloa
 
 ![The generator](docs/screenshots/generator.png)
 
-| Templates | Mobile |
-| --- | --- |
-| ![Template menu](docs/screenshots/templates.png) | <img src="docs/screenshots/mobile.png" alt="Mobile view" width="260"> |
+On a phone:
+
+<img src="docs/screenshots/mobile.png" alt="Mobile view" width="260">
 
 ## Features
 
 - 16 letter templates (hiring, certificates, career changes, conduct and exit, business) that fill in names, company and date
+- Five numbered steps with a live A4 preview and a download button that says what is still missing
 - Three page designs (Classic, Modern, Minimal) with your own accent colour
 - Logo upload, and drawn, typed or uploaded signatures
-- Blog and contact form
+- Bot protection (Cloudflare Turnstile), checked in the database
+- Search and answer-engine friendly: `robots.txt`, `sitemap.xml`, `sitemap.txt`, `llms.txt` and FAQ structured data
+- Blog and contact form; works on phones
 
 ## Tech Stack
 
-Next.js 15 (static export), Tailwind CSS, shadcn/ui, Supabase, html2canvas + jsPDF, Cloudflare Pages.
+Next.js 15 (static export), Tailwind CSS, shadcn/ui, Supabase, html2canvas + jsPDF, Cloudflare Pages and Turnstile.
 
 ---
 
@@ -35,7 +38,7 @@ Needs Node.js 22.
 
 ### 1. Supabase
 1. Create a project at https://supabase.com.
-2. In **SQL Editor**, run all of `supabase/migrations/20261225000000_init.sql` once.
+2. In **SQL Editor**, run each file in `supabase/migrations/` once, in name order.
 3. In **Authentication > Users**, add your user (email and password, auto-confirmed).
 4. In **Authentication > Sign In / Providers**, turn off new user sign-ups.
 5. Make that user an admin, in the SQL Editor:
@@ -43,6 +46,15 @@ Needs Node.js 22.
    insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';
    ```
 6. Copy the project URL and the **publishable** key. Never use the secret key here.
+
+### Bot check (Turnstile)
+1. In Cloudflare, open **Turnstile**, add a widget for your domain and `localhost`.
+2. Put its **site key** in `src/lib/captcha.ts`.
+3. Store its **secret key** in Supabase (SQL Editor). Never commit it:
+   ```sql
+   select vault.create_secret('PASTE_SECRET_KEY', 'turnstile_secret');
+   ```
+Without the secret the check is skipped.
 
 ### 2. Cloudflare Pages
 1. **Workers & Pages > Create > Pages > Connect to Git**, and pick this repo.

@@ -5,7 +5,7 @@ export const dynamic = 'force-static'
 
 export async function GET() {
   const settings = await getSiteSettings()
-  const robotsTxtWithSitemap = `${settings.robotsTxt}\n\nSitemap: ${SITE_URL}/sitemap.xml`
+  const robotsTxtWithSitemap = `${settings.robotsTxt}\n\nSitemap: ${SITE_URL}/sitemap.xml\nSitemap: ${SITE_URL}/sitemap.txt`
   
   return new Response(robotsTxtWithSitemap, {
     headers: {

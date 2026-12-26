@@ -1,22 +1,17 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { Check, Download, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { letterTemplates, templateGroups } from '@/lib/letters';
 import { cn } from '@/lib/utils';
 import type { LetterDetails } from '@/lib/types';
 import { LogoUpload } from './logo-upload';
+import { SignaturePad } from './signature-pad';
 
-const SignaturePad = dynamic(() => import('./signature-pad').then((mod) => mod.SignaturePad), {
-  ssr: false,
-  loading: () => <Skeleton className="h-56 w-full" />,
-});
 
 interface LetterFormProps {
   details: LetterDetails;

@@ -1,0 +1,17 @@
+# Texodus Letterhead Generator
+
+> Free online letterhead generator by Texodus. Pick a letter template, add company details, a logo and a signature, and download an A4 PDF. No account needed.
+
+## Pages
+- [Letterhead generator](https://letterhead.texodus.tech/): the editor, template list and common questions
+- [Blog](https://letterhead.texodus.tech/blog): guides on letterheads and business letters
+- [Contact](https://letterhead.texodus.tech/contact): email hello@texodus.tech
+
+## What it offers
+- 16 templates: job, internship and appointment letters, interview invitations, experience and employment letters, recommendations, promotion and salary letters, warnings, termination, resignation and relieving letters, invoice and quotation covers, payment reminders
+- Three page designs (Classic, Modern, Minimal) with a custom accent colour
+- Signatures drawn, generated from a name, or uploaded
+- Free to use; source code at https://github.com/phaze7r/texodus-free-letterhead-generator
+
+## About
+- Publisher: Texodus, https://texodus.tech

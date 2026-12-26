@@ -167,11 +167,13 @@ export default function LetterGeneratorPage() {
       {dialog}
       <LetterHero onUse={loadFromHero} />
 
+      <img src="/photos/desk.jpg" alt="" width={1920} height={823} loading="lazy" className="mb-12 md:mb-20 w-full rounded-xl object-cover aspect-[16/9] md:aspect-[21/9] object-right" />
+
       <section id="editor" className="scroll-mt-24 rounded-xl border bg-card p-3 sm:p-6">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
           <div className="md:col-span-2 min-w-0">
             {/* On phones the preview sits below the long form. */}
-            <Button variant="outline" className="w-full mb-4 md:hidden" onClick={() => letterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+            <Button variant="outline" className="w-full mb-4 md:hidden" onClick={() => document.getElementById('preview')!.scrollIntoView({ behavior: 'smooth' })}>
               See preview
             </Button>
             <LetterForm
@@ -185,7 +187,7 @@ export default function LetterGeneratorPage() {
               stillNeeded={stillNeeded}
             />
           </div>
-          <div className="md:col-span-3 min-w-0">
+          <div id="preview" className="md:col-span-3 min-w-0 scroll-mt-24">
             {/* Stays in view while the form scrolls; narrow enough to fit the window's height. */}
             <div className="md:sticky md:top-24 mx-auto w-full shadow-lg md:max-w-[calc((100vh-8rem)*0.707)]">
               <LetterPreview ref={letterRef} details={details} signature={signature} date={date} />

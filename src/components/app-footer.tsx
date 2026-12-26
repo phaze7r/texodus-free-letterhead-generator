@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Logo } from './logo';
 import { Github } from 'lucide-react';
 import { REPO_URL } from '@/lib/site';
 
@@ -10,7 +11,7 @@ export function AppFooter() {
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 grid gap-8 sm:grid-cols-3">
                 <div className="space-y-3">
                     <a href="https://texodus.tech" aria-label="Texodus website" className="inline-block">
-                        <img src="/logo.png" alt="Texodus" width={105} height={34} />
+                        <Logo />
                     </a>
                     <p>Free professional letterheads, made by <a href="https://texodus.tech" className="underline hover:text-foreground">Texodus</a>.</p>
                 </div>

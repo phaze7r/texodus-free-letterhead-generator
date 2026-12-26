@@ -97,3 +97,6 @@ body {
   header a, footer a { display: inline-flex; align-items: center; }
   [role='tablist'] { height: auto; }
 }
+
+.script-check { visibility: hidden; animation: script-check 0s 6s forwards; }
+@keyframes script-check { to { visibility: visible; } }

@@ -167,8 +167,6 @@ export default function LetterGeneratorPage() {
         <p className="text-muted-foreground">Pick a letter, fill in the blanks, sign and download. No account needed.</p>
       </div>
 
-      <img src="/photos/desk.jpg" alt="" width={1600} height={700} className="mb-6 md:mb-8 h-36 sm:h-52 md:h-64 w-full rounded-xl object-cover" />
-
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,440px)_1fr] gap-6 items-stretch">
         <div className="min-w-0 rounded-xl border bg-card p-4 sm:p-6">
           <LetterForm
@@ -195,6 +193,8 @@ export default function LetterGeneratorPage() {
       )}
 
       <HomeCopy />
+
+      <img src="/photos/desk.jpg" alt="" width={1600} height={700} loading="lazy" className="mt-14 h-40 sm:h-56 md:h-72 w-full rounded-xl object-cover" />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { AppHeader } from '@/components/app-header';
 import { AppFooter } from '@/components/app-footer';
 import { getSiteSettings } from '@/lib/content';
+import { recordErrors } from '@/lib/record-errors';
 import { ScriptCheck } from '@/components/script-check';
 import { CookieConsent } from '@/components/cookie-consent';
 
@@ -47,6 +48,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: recordErrors }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Caveat:wght@400;700&display=swap" rel="stylesheet" />

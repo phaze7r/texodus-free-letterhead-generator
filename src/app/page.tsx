@@ -172,10 +172,6 @@ export default function LetterGeneratorPage() {
       <section id="editor" className="scroll-mt-24 rounded-xl border bg-card p-3 sm:p-6">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
           <div className="md:col-span-2 min-w-0">
-            {/* On phones the preview sits below the long form. */}
-            <Button variant="outline" className="w-full mb-4 md:hidden" onClick={() => document.getElementById('preview')!.scrollIntoView({ behavior: 'smooth' })}>
-              See preview
-            </Button>
             <LetterForm
               details={details}
               setDetails={setDetails}

@@ -15,14 +15,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { sendContactMessage } from '@/app/actions/contact';
+import { supabase } from '@/lib/supabase';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
 const formSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters.'),
-  whatsapp: z.string().min(10, 'Please enter a valid WhatsApp number.'),
-  message: z.string().min(10, 'Message must be at least 10 characters.'),
+  name: z.string().min(2, 'Name must be at least 2 characters.').max(200),
+  whatsapp: z.string().min(10, 'Please enter a valid WhatsApp number.').max(50),
+  message: z.string().min(10, 'Message must be at least 10 characters.').max(5000),
   honeypot: z.string().optional(), // for spam protection
 });
 
@@ -42,7 +42,12 @@ export function ContactForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     try {
-        await sendContactMessage(values);
+        // Bots fill in the hidden field; let them think it worked.
+        if (!values.honeypot) {
+            const { name, whatsapp, message } = values;
+            const { error } = await supabase().from('contact_messages').insert({ name, whatsapp, message });
+            if (error) throw new Error('Failed to send message. Please try again later.');
+        }
         toast({
             title: 'Message Sent!',
             description: 'Thanks for reaching out. We will get back to you shortly.',

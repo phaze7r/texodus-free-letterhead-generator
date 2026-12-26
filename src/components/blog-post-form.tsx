@@ -17,7 +17,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/hooks/use-toast'
-import { createBlogPost, updateBlogPost } from '@/app/actions/blog'
+import { saveBlogPost } from '@/lib/admin'
+import type { BlogPost } from '@/lib/content'
 import { Loader2, Plus, Edit2, Image as ImageIcon, Link as LinkIcon } from 'lucide-react'
 import {
   Dialog,
@@ -42,11 +43,12 @@ const formSchema = z.object({
 })
 
 interface BlogPostFormProps {
-  post?: any
+  post?: BlogPost
   mode?: 'create' | 'edit'
+  onSaved: () => void
 }
 
-export function BlogPostForm({ post, mode = 'create' }: BlogPostFormProps) {
+export function BlogPostForm({ post, mode = 'create', onSaved }: BlogPostFormProps) {
   const { toast } = useToast()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [open, setOpen] = useState(false)
@@ -67,20 +69,19 @@ export function BlogPostForm({ post, mode = 'create' }: BlogPostFormProps) {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true)
-    let result
-    if (mode === 'edit' && post) {
-      result = await updateBlogPost(post.id, values)
-    } else {
-      result = await createBlogPost(values)
-    }
-    setIsSubmitting(false)
-
-    if (result.success) {
-      toast({ title: 'Success', description: `Blog post ${mode === 'edit' ? 'updated' : 'created'} successfully.` })
+    try {
+      await saveBlogPost(values, mode === 'edit' ? post?.id : undefined)
+      toast({
+        title: 'Saved',
+        description: 'Published changes appear on the live site in a few minutes.',
+      })
       if (mode === 'create') form.reset()
       setOpen(false)
-    } else {
-      toast({ variant: 'destructive', title: 'Error', description: result.error })
+      onSaved()
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Error', description: error.message })
+    } finally {
+      setIsSubmitting(false)
     }
   }
 

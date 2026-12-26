@@ -1,8 +1,11 @@
-import { getSeoSettings } from '@/app/actions/seo'
+import { SITE_URL } from '@/lib/site'
+import { getSiteSettings } from '@/lib/content'
+
+export const dynamic = 'force-static'
 
 export async function GET() {
-  const settings = await getSeoSettings()
-  const robotsTxtWithSitemap = `${settings.robotsTxt}\n\nSitemap: https://letterhead.texodus.tech/sitemap.xml`
+  const settings = await getSiteSettings()
+  const robotsTxtWithSitemap = `${settings.robotsTxt}\n\nSitemap: ${SITE_URL}/sitemap.xml`
   
   return new Response(robotsTxtWithSitemap, {
     headers: {

@@ -1,4 +1,4 @@
-import { getBlogPosts } from '@/app/actions/blog'
+import { getPublishedPosts } from '@/lib/content'
 import { BlogList } from '@/components/blog-list'
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 
@@ -8,7 +8,7 @@ export const metadata = {
 }
 
 export default async function BlogPage() {
-  const { posts, total } = await getBlogPosts(1, 20)
+  const posts = await getPublishedPosts()
 
   return (
     <div className="container mx-auto py-12 px-4">
@@ -22,7 +22,7 @@ export default async function BlogPage() {
           </p>
         </div>
 
-        <BlogList initialPosts={posts} totalCount={total} />
+        <BlogList posts={posts} />
       </div>
     </div>
   )

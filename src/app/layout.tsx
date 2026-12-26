@@ -1,26 +1,26 @@
+import { SITE_URL } from '@/lib/site';
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { AppHeader } from '@/components/app-header';
 import { AppFooter } from '@/components/app-footer';
-import { getSeoSettings } from '@/app/actions/seo';
+import { getSiteSettings } from '@/lib/content';
 import { CookieConsent } from '@/components/cookie-consent';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSeoSettings();
-  const baseUrl = 'https://letterhead.texodus.tech';
+  const settings = await getSiteSettings();
 
   return {
     title: settings.metaTitle,
     description: settings.metaDescription,
-    metadataBase: new URL(baseUrl),
+    metadataBase: new URL(SITE_URL),
     alternates: {
       canonical: '/',
     },
     openGraph: {
       title: settings.metaTitle,
       description: settings.metaDescription,
-      url: baseUrl,
+      url: SITE_URL,
       siteName: 'TexHead',
       locale: 'en_US',
       type: 'website',
@@ -54,7 +54,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "WebApplication",
               "name": "TexHead",
-              "url": "https://letterhead.texodus.tech",
+              "url": SITE_URL,
               "description": "Generate professional letterheads with ease. Fully customizable and download as PDF for free.",
               "applicationCategory": "BusinessApplication",
               "operatingSystem": "All",

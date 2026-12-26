@@ -1,6 +1,6 @@
 'use client'
 
-import { deleteBlogPost } from '@/app/actions/blog'
+import { deleteBlogPost } from '@/lib/admin'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -17,12 +17,14 @@ import { useState } from 'react'
 import { BlogPostForm } from './blog-post-form'
 
 import { Badge } from '@/components/ui/badge'
+import type { BlogPost } from '@/lib/content'
 
 interface BlogListAdminProps {
-  posts: any[]
+  posts: BlogPost[]
+  onChange: () => void
 }
 
-export function BlogListAdmin({ posts }: BlogListAdminProps) {
+export function BlogListAdmin({ posts, onChange }: BlogListAdminProps) {
   const { toast } = useToast()
   const [isDeleting, setIsDeleting] = useState<number | null>(null)
 
@@ -32,7 +34,8 @@ export function BlogListAdmin({ posts }: BlogListAdminProps) {
     setIsDeleting(id)
     try {
       await deleteBlogPost(id)
-      toast({ title: 'Deleted', description: 'Post deleted successfully.' })
+      toast({ title: 'Deleted', description: 'It leaves the live site in a few minutes.' })
+      onChange()
     } catch (error) {
       toast({ variant: 'destructive', title: 'Error', description: 'Failed to delete post.' })
     } finally {
@@ -68,7 +71,7 @@ export function BlogListAdmin({ posts }: BlogListAdminProps) {
               <TableCell className="text-muted-foreground">/{post.slug}</TableCell>
               <TableCell>{new Date(post.createdAt).toLocaleDateString()}</TableCell>
               <TableCell className="text-right space-x-2">
-                <BlogPostForm post={post} mode="edit" />
+                <BlogPostForm post={post} mode="edit" onSaved={onChange} />
                 <Button variant="outline" size="icon" asChild title="View Live">
                   <Link href={`/blog/${post.slug}`} target="_blank">
                     <ExternalLink className="h-4 w-4" />

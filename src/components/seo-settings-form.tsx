@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
 import { useToast } from '@/hooks/use-toast'
-import { updateSeoSettings } from '@/app/actions/seo'
+import { saveSiteSettings } from '@/lib/admin'
 import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 
@@ -57,10 +57,10 @@ export function SeoSettingsForm({ initialData }: SeoSettingsFormProps) {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true)
     try {
-      await updateSeoSettings(values)
+      await saveSiteSettings(values)
       toast({
         title: 'Settings Updated',
-        description: 'SEO settings have been saved successfully.',
+        description: 'Changes appear on the live site in a few minutes.',
       })
     } catch (error) {
       toast({

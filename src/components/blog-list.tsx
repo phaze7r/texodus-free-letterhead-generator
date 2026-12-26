@@ -1,33 +1,19 @@
 'use client'
 
 import { useState } from 'react'
-import { getBlogPosts } from '@/app/actions/blog'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Loader2, ArrowRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
+import type { BlogPostSummary } from '@/lib/content'
 
 interface BlogListProps {
-  initialPosts: any[]
-  totalCount: number
+  posts: BlogPostSummary[]
 }
 
-export function BlogList({ initialPosts, totalCount }: BlogListProps) {
-  const [posts, setPosts] = useState(initialPosts)
-  const [page, setPage] = useState(1)
-  const [isLoading, setIsLoading] = useState(false)
-
-  const hasMore = posts.length < totalCount
-
-  async function loadMore() {
-    setIsLoading(true)
-    const nextPage = page + 1
-    const { posts: newPosts } = await getBlogPosts(nextPage, 10)
-    
-    setPosts([...posts, ...newPosts])
-    setPage(nextPage)
-    setIsLoading(false)
-  }
+export function BlogList({ posts }: BlogListProps) {
+  const [visible, setVisible] = useState(20)
+  const hasMore = visible < posts.length
 
   if (posts.length === 0) {
       return (
@@ -40,7 +26,7 @@ export function BlogList({ initialPosts, totalCount }: BlogListProps) {
   return (
     <div className="space-y-12">
       <div className="grid gap-8 sm:grid-cols-2">
-        {posts.map((post) => (
+        {posts.slice(0, visible).map((post) => (
           <Card key={post.id} className="group hover:shadow-md transition-shadow flex flex-col">
             <CardHeader>
               <div className="text-xs text-muted-foreground mb-2">
@@ -75,17 +61,10 @@ export function BlogList({ initialPosts, totalCount }: BlogListProps) {
           <Button 
             variant="outline" 
             size="lg" 
-            onClick={loadMore} 
-            disabled={isLoading}
+            onClick={() => setVisible(visible + 10)}
             className="min-w-[200px]"
           >
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading...
-              </>
-            ) : (
-              'Load More Articles'
-            )}
+            Load More Articles
           </Button>
         </div>
       )}

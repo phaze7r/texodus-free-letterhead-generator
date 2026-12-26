@@ -1,5 +1,6 @@
 'use client'
 
+import type { LetterLog } from '@/lib/admin'
 import {
   Table,
   TableBody,
@@ -9,8 +10,9 @@ import {
   TableRow,
 } from '@/components/ui/table'
 
+
 interface LetterLogsProps {
-  logs: any[]
+  logs: LetterLog[]
 }
 
 export function LetterLogs({ logs }: LetterLogsProps) {

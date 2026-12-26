@@ -10,3 +10,9 @@ node_modules/
 .next/
 *.log
 .env
+
+out/
+.wrangler/
+*.db
+.env*
+!.env.example

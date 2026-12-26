@@ -10,8 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Download, Loader2 } from 'lucide-react';
 import type { LetterDetails } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { getSeoSettings } from '@/app/actions/seo';
-import { incrementCounter } from '@/app/actions/stats';
+import { getSiteSettings, type SiteSettings } from '@/lib/content';
+import { supabase } from '@/lib/supabase';
 import { StatsBanner } from '@/components/stats-banner';
 import { useToast } from '@/hooks/use-toast';
 
@@ -36,10 +36,10 @@ export default function LetterGeneratorPage() {
   const letterRef = useRef<HTMLDivElement>(null);
   
   // Fetch stats on client side or pass as prop
-  const [settings, setSettings] = useState<any>(null);
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
 
   useEffect(() => {
-    getSeoSettings().then(setSettings);
+    getSiteSettings().then(setSettings).catch(console.error);
   }, []);
 
   const { toast } = useToast();
@@ -83,7 +83,19 @@ export default function LetterGeneratorPage() {
     setIsDownloading(true);
     
     try {
-        await incrementCounter(details);
+        // Logging must never stop someone from getting their letter.
+        try {
+            const { error } = await supabase().rpc('log_letter', {
+                company_name: details.companyName,
+                employee_name: details.employeeName,
+                employee_email: details.employeeEmail,
+                employee_website: details.employeeWebsite || null,
+            });
+            if (error) throw error;
+        } catch (error) {
+            console.error('Failed to log letter:', error);
+        }
+
         const canvas = await html2canvas(element as HTMLElement, {
             scale: 3,
             useCORS: true,

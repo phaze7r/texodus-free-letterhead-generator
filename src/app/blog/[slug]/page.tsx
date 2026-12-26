@@ -1,19 +1,27 @@
-import { getBlogPostBySlug, getRedirect } from '@/app/actions/blog'
-import { notFound, redirect } from 'next/navigation'
+import { SITE_URL } from '@/lib/site'
+import { getPublishedPost, getPublishedPosts } from '@/lib/content'
+import { notFound } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, Calendar, Clock } from 'lucide-react'
 import Link from 'next/link'
 import { Metadata } from 'next'
 import ReactMarkdown from 'react-markdown'
-import Image from 'next/image'
 
 interface PageProps {
   params: Promise<{ slug: string }>
 }
 
+export const dynamicParams = false
+
+export async function generateStaticParams() {
+  const posts = await getPublishedPosts()
+  // A static export fails on an empty list, so build a 404 page until there is a post.
+  return posts.length ? posts.map(({ slug }) => ({ slug })) : [{ slug: '_' }]
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
-  const post = await getBlogPostBySlug(slug)
+  const post = await getPublishedPost(slug)
 
   if (!post) return {}
 
@@ -24,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         title: post.metaTitle || post.title,
         description: post.metaDescription || post.excerpt,
         type: 'article',
-        publishedTime: post.createdAt.toISOString(),
+        publishedTime: post.createdAt,
         images: post.featuredImage ? [{ url: post.featuredImage }] : [],
     },
     twitter: {
@@ -38,14 +46,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params
-  const post = await getBlogPostBySlug(slug)
+  const post = await getPublishedPost(slug)
 
   if (!post) {
-    // Check for redirects
-    const redirection = await getRedirect(`/blog/${slug}`)
-    if (redirection) {
-        redirect(redirection.destination)
-    }
     notFound()
   }
 
@@ -59,9 +62,9 @@ export default async function BlogPostPage({ params }: PageProps) {
             "@type": "BlogPosting",
             "headline": post.title,
             "description": post.excerpt,
-            "image": post.featuredImage || "https://letterhead.texodus.tech/icon.svg",
-            "datePublished": post.createdAt.toISOString(),
-            "dateModified": post.updatedAt.toISOString(),
+            "image": post.featuredImage || `${SITE_URL}/icon.svg`,
+            "datePublished": post.createdAt,
+            "dateModified": post.updatedAt,
             "author": {
               "@type": "Organization",
               "name": "TexHead"

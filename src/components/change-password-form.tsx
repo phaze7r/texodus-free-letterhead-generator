@@ -1,42 +1,40 @@
 'use client'
 
-import { useActionState, useEffect, useRef } from 'react'
-import { updatePassword } from '@/app/actions/auth'
+import { useState, type FormEvent } from 'react'
+import { changePassword } from '@/lib/admin'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Loader2 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 
-const initialState = {
-  error: '',
-  success: '',
-}
-
 export function ChangePasswordForm() {
-  const [state, action, isPending] = useActionState(updatePassword, initialState)
   const { toast } = useToast()
-  const formRef = useRef<HTMLFormElement>(null)
+  const [isPending, setIsPending] = useState(false)
 
-  useEffect(() => {
-    if (state?.success) {
-      toast({
-        title: 'Success',
-        description: state.success,
-      })
-      formRef.current?.reset()
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const values = new FormData(form)
+    const newPassword = values.get('newPassword') as string
+
+    setIsPending(true)
+    try {
+      if (newPassword !== values.get('confirmPassword')) {
+        throw new Error('New passwords do not match.')
+      }
+      await changePassword(values.get('currentPassword') as string, newPassword)
+      toast({ title: 'Success', description: 'Password updated successfully.' })
+      form.reset()
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Error', description: error.message })
+    } finally {
+      setIsPending(false)
     }
-    if (state?.error) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: state.error,
-      })
-    }
-  }, [state, toast])
+  }
 
   return (
-    <form ref={formRef} action={action} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="currentPassword">Current Password</Label>
         <Input

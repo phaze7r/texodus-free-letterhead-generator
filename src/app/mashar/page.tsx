@@ -1,25 +1,57 @@
-import { logout, updatePassword } from '@/app/actions/auth'
-import { getSeoSettings } from '@/app/actions/seo'
-import { getAllBlogPostsAdmin } from '@/app/actions/blog'
+'use client'
+
+import { useCallback, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { getAdminEmail, getDashboardData, signOut, type DashboardData } from '@/lib/admin'
 import { SeoSettingsForm } from '@/components/seo-settings-form'
 import { ChangePasswordForm } from '@/components/change-password-form'
 import { BlogPostForm } from '@/components/blog-post-form'
 import { BlogListAdmin } from '@/components/blog-list-admin'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { getSession } from '@/lib/session'
 
-import { getRecentLetters } from '@/app/actions/stats'
 import { LetterLogs } from '@/components/letter-logs'
-import { getContactMessages } from '@/app/actions/contact'
 import { ContactMessagesList } from '@/components/contact-messages-list'
 
-export default async function AdminDashboard() {
-  const session = await getSession()
-  const seoSettings = await getSeoSettings()
-  const blogPosts = await getAllBlogPostsAdmin()
-  const recentLetters = await getRecentLetters()
-  const contactMessages = await getContactMessages()
+export default function AdminDashboard() {
+  const router = useRouter()
+  const [email, setEmail] = useState('')
+  const [data, setData] = useState<DashboardData | null>(null)
+  const [error, setError] = useState('')
+
+  const load = useCallback(async () => {
+    try {
+      const adminEmail = await getAdminEmail()
+      if (!adminEmail) {
+        router.replace('/mashar/login')
+        return
+      }
+      setEmail(adminEmail)
+      setData(await getDashboardData())
+      setError('')
+    } catch (error: any) {
+      setError(error.message)
+    }
+  }, [router])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  async function handleSignOut() {
+    await signOut()
+    router.replace('/mashar/login')
+  }
+
+  if (!data) {
+    return (
+      <p className="p-8 text-center text-muted-foreground">
+        {error ? `Could not load the dashboard: ${error}` : 'Loading...'}
+      </p>
+    )
+  }
+
+  const { settings, posts, letters, messages } = data
 
   return (
     <div className="min-h-screen bg-background text-foreground p-8">
@@ -27,11 +59,9 @@ export default async function AdminDashboard() {
         <header className="flex items-center justify-between">
           <div>
              <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-             <p className="text-muted-foreground">Welcome back, {session?.user as string}.</p>
+             <p className="text-muted-foreground">Welcome back, {email}.</p>
           </div>
-          <form action={logout}>
-            <Button variant="outline">Sign Out</Button>
-          </form>
+          <Button variant="outline" onClick={handleSignOut}>Sign Out</Button>
         </header>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -40,7 +70,7 @@ export default async function AdminDashboard() {
               <CardTitle className="text-sm font-medium">Total Letters</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{seoSettings.totalGenerated}</div>
+              <div className="text-2xl font-bold">{settings.totalGenerated}</div>
               <p className="text-xs text-muted-foreground">Generated to date</p>
             </CardContent>
           </Card>
@@ -49,7 +79,7 @@ export default async function AdminDashboard() {
               <CardTitle className="text-sm font-medium">Blog Posts</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{blogPosts.length}</div>
+              <div className="text-2xl font-bold">{posts.filter((post) => post.published).length}</div>
               <p className="text-xs text-muted-foreground">Published articles</p>
             </CardContent>
           </Card>
@@ -61,7 +91,7 @@ export default async function AdminDashboard() {
                 <CardDescription>Monitor recent letterhead generations and track potential spam.</CardDescription>
             </CardHeader>
             <CardContent>
-                <LetterLogs logs={recentLetters} />
+                <LetterLogs logs={letters} />
             </CardContent>
         </Card>
 
@@ -71,7 +101,7 @@ export default async function AdminDashboard() {
                 <CardDescription>Direct inquiries from the contact form.</CardDescription>
             </CardHeader>
             <CardContent>
-                <ContactMessagesList messages={contactMessages} />
+                <ContactMessagesList messages={messages} />
             </CardContent>
         </Card>
 
@@ -81,10 +111,10 @@ export default async function AdminDashboard() {
                     <CardTitle>Blog Management</CardTitle>
                     <CardDescription>Create and manage your SEO optimized articles.</CardDescription>
                 </div>
-                <BlogPostForm />
+                <BlogPostForm onSaved={load} />
             </CardHeader>
             <CardContent>
-                <BlogListAdmin posts={blogPosts} />
+                <BlogListAdmin posts={posts} onChange={load} />
             </CardContent>
         </Card>
 
@@ -94,7 +124,7 @@ export default async function AdminDashboard() {
                 <CardDescription>Manage your website&apos;s global SEO metadata.</CardDescription>
             </CardHeader>
             <CardContent>
-                <SeoSettingsForm initialData={seoSettings} />
+                <SeoSettingsForm initialData={settings} />
             </CardContent>
         </Card>
 

@@ -3,13 +3,7 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { format } from "date-fns";
 
-interface ContactMessage {
-    id: number;
-    name: string;
-    whatsapp: string;
-    message: string;
-    createdAt: Date;
-}
+import type { ContactMessage } from '@/lib/admin';
 
 export function ContactMessagesList({ messages }: { messages: ContactMessage[] }) {
     if (messages.length === 0) {

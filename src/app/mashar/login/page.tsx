@@ -1,19 +1,32 @@
 'use client'
 
-import { useActionState } from 'react'
-import { login } from '@/app/actions/auth'
+import { useState, type FormEvent } from 'react'
+import { useRouter } from 'next/navigation'
+import { signIn } from '@/lib/admin'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Loader2 } from 'lucide-react'
 
-const initialState = {
-  error: '',
-}
-
 export default function LoginPage() {
-  const [state, action, isPending] = useActionState(login, initialState)
+  const router = useRouter()
+  const [error, setError] = useState('')
+  const [isPending, setIsPending] = useState(false)
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const values = new FormData(event.currentTarget)
+    setError('')
+    setIsPending(true)
+    try {
+      await signIn(values.get('email') as string, values.get('password') as string)
+      router.replace('/mashar')
+    } catch (error: any) {
+      setError(error.message)
+      setIsPending(false)
+    }
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
@@ -25,15 +38,16 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={action} className="space-y-4">
+          <form onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="email">Email</Label>
               <Input
-                id="username"
-                name="username"
-                type="text"
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="username"
                 required
-                placeholder="Admin Username"
+                placeholder="you@example.com"
               />
             </div>
             <div className="space-y-2">
@@ -46,8 +60,8 @@ export default function LoginPage() {
                 placeholder="••••••••"
               />
             </div>
-            {state?.error && (
-              <p className="text-sm font-medium text-red-500">{state.error}</p>
+            {error && (
+              <p className="text-sm font-medium text-red-500">{error}</p>
             )}
             <Button type="submit" className="w-full" disabled={isPending}>
               {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}

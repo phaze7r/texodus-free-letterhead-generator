@@ -5,7 +5,7 @@ import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 
 import { LetterForm } from '@/components/letter-form';
-import { LetterPreview } from '@/components/letter-preview';
+import { LetterPreview, HEIGHT as A4_HEIGHT } from '@/components/letter-preview';
 import { HomeCopy } from '@/components/home-copy';
 import { useTemplatePick } from '@/components/use-template-pick';
 import { Button } from '@/components/ui/button';
@@ -101,8 +101,19 @@ export default function LetterGeneratorPage() {
       return;
     }
 
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(details.employeeEmail)) {
+      toast({ variant: 'destructive', title: 'Check your email', description: 'Enter an address like you@example.com.' });
+      return;
+    }
+
     const element = letterRef.current;
     if (!element) return;
+
+    // Line breaks can overflow the page well within the character limit.
+    if (element.offsetHeight > A4_HEIGHT + 1) {
+      toast({ variant: 'destructive', title: 'Letter is too long', description: 'It must fit on one page. Shorten the text or remove some blank lines.' });
+      return;
+    }
     
     setIsDownloading(true);
     

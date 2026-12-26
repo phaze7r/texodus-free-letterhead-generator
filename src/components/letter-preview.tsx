@@ -15,7 +15,7 @@ interface LetterPreviewProps {
 // The letter is always laid out at A4 size (96 dpi) and only scaled down on screen,
 // so the PDF looks the same from a phone and a desktop.
 const WIDTH = 794;
-const HEIGHT = 1123;
+export const HEIGHT = 1123;
 
 // Plain <img> with max sizes: html2canvas does not honour object-fit.
 /* eslint-disable @next/next/no-img-element */

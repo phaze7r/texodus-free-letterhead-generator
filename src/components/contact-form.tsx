@@ -16,13 +16,14 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/lib/supabase';
+import { clean } from '@/lib/limits';
 import { captchaToken } from '@/lib/captcha';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.').max(200),
-  whatsapp: z.string().min(10, 'Please enter a valid WhatsApp number.').max(50),
+  whatsapp: z.string().regex(/^\+?[0-9 ()-]{10,20}$/, 'Use numbers only, 10 to 20 characters.'),
   message: z.string().min(10, 'Message must be at least 10 characters.').max(5000),
   honeypot: z.string().optional(), // for spam protection
 });
@@ -85,7 +86,7 @@ export function ContactForm() {
             <FormItem>
               <FormLabel>Name</FormLabel>
               <FormControl>
-                <Input placeholder="Your Name" {...field} />
+                <Input placeholder="Your Name" maxLength={50} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -98,7 +99,7 @@ export function ContactForm() {
             <FormItem>
               <FormLabel>WhatsApp Number</FormLabel>
               <FormControl>
-                <Input placeholder="Your WhatsApp Number" {...field} />
+                <Input placeholder="Your WhatsApp Number" type="tel" maxLength={20} {...field} onChange={(e) => field.onChange(clean('employeePhone', e.target.value))} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -111,7 +112,7 @@ export function ContactForm() {
             <FormItem>
               <FormLabel>Message</FormLabel>
               <FormControl>
-                <Textarea placeholder="Your message..." {...field} rows={5} />
+                <Textarea placeholder="Your message..." maxLength={2000} {...field} rows={5} />
               </FormControl>
               <FormMessage />
             </FormItem>

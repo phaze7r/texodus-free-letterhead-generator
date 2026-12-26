@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { letterTemplates, templateGroups } from '@/lib/letters';
+import { clean, limits } from '@/lib/limits';
 import { cn } from '@/lib/utils';
 import type { LetterDetails } from '@/lib/types';
 import { LogoUpload } from './logo-upload';
@@ -45,13 +46,14 @@ export function LetterForm({ details, setDetails, signature, setSignature, handl
   const [group, setGroup] = useState(templateGroups[0]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setDetails((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setDetails((prev) => ({ ...prev, [e.target.name]: clean(e.target.name, e.target.value) }));
   };
 
   const field = (id: keyof LetterDetails, label: string, placeholder: string, required = false, className = '') => (
     <div className={cn('space-y-1.5', className)}>
       <Label htmlFor={id}>{label}{required && <span className="text-destructive"> *</span>}</Label>
-      <Input id={id} name={id} value={details[id] ?? ''} onChange={handleChange} placeholder={placeholder} required={required} />
+      <Input id={id} name={id} maxLength={limits[id as keyof typeof limits]?.max}
+        type={id === 'employeeEmail' ? 'email' : id === 'employeePhone' ? 'tel' : 'text'} value={details[id] ?? ''} onChange={handleChange} placeholder={placeholder} required={required} />
     </div>
   );
 
@@ -97,8 +99,9 @@ export function LetterForm({ details, setDetails, signature, setSignature, handl
       <Step n={4} title="Words and style" done={!!details.letterBody}>
         <div className="space-y-1.5">
           <Label htmlFor="letterBody">Letter text<span className="text-destructive"> *</span></Label>
-          <Textarea id="letterBody" name="letterBody" value={details.letterBody} onChange={handleChange} rows={9} required
+          <Textarea id="letterBody" name="letterBody" value={details.letterBody} onChange={handleChange} rows={9} required maxLength={limits.letterBody.max}
             placeholder="Pick a letter above or type your own. [Recipient Name], [Company Name] and [Date] fill in automatically." />
+          <p className="text-right text-xs text-muted-foreground">{details.letterBody.length} / {limits.letterBody.max}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {(['classic', 'modern', 'minimal'] as const).map((design) => (

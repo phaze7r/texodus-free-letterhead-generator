@@ -54,7 +54,7 @@ export default function AdminDashboard() {
   const { settings, posts, letters, messages } = data
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-8">
+    <div className="min-h-screen bg-background text-foreground p-4 sm:p-8">
       <div className="mx-auto max-w-5xl space-y-8">
         <header className="flex items-center justify-between">
           <div>

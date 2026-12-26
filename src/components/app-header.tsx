@@ -22,7 +22,7 @@ export function AppHeader() {
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
                 <Link href="/" className="flex items-center gap-2">
                     <img src="/logo.png" alt="Texodus" width={105} height={34} />
-                    <span className="hidden sm:inline text-sm font-headline font-bold text-foreground border-l pl-2">Letterhead Generator</span>
+                    <span className="text-xs sm:text-sm leading-tight font-headline font-bold text-foreground border-l pl-2">Letterhead Generator</span>
                 </Link>
                 
                 {/* Desktop Nav */}
@@ -51,7 +51,7 @@ export function AppHeader() {
                                 <div className="flex items-center justify-between border-b pb-4">
                                      <Link href="/" className="flex items-center gap-2" onClick={() => setIsMenuOpen(false)}>
                                         <img src="/logo.png" alt="Texodus" width={105} height={34} />
-                    <span className="hidden sm:inline text-sm font-headline font-bold text-foreground border-l pl-2">Letterhead Generator</span>
+                    <span className="text-xs sm:text-sm leading-tight font-headline font-bold text-foreground border-l pl-2">Letterhead Generator</span>
                                     </Link>
                                 </div>
                                 <nav className="flex flex-col gap-4 mt-8">

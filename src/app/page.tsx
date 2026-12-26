@@ -154,7 +154,7 @@ export default function LetterGeneratorPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    <div className="container mx-auto px-3 sm:px-6 lg:px-8 py-6 md:py-12">
       <div className="max-w-4xl mx-auto text-center mb-12 space-y-4">
         <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-foreground font-headline">
             Free Online Letterhead Generator
@@ -166,12 +166,16 @@ export default function LetterGeneratorPage() {
       </div>
 
       <Card>
-          <CardHeader>
+          <CardHeader className="px-3 sm:px-6">
               <CardTitle className="font-headline text-center md:text-left">Configure Your Letterhead</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-3 sm:px-6">
             <div className="grid grid-cols-1 md:grid-cols-5 gap-8 items-start">
-              <div className="md:col-span-2">
+              <div className="md:col-span-2 min-w-0">
+                {/* On phones the preview sits below the long form. */}
+                <Button variant="outline" className="w-full mb-4 md:hidden" onClick={() => letterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+                  See preview
+                </Button>
                 <LetterForm
                   details={details}
                   setDetails={setDetails}

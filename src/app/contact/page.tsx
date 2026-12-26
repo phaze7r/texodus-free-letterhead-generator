@@ -49,7 +49,7 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <div className="bg-card p-8 rounded-xl border shadow-sm">
+        <div className="bg-card p-4 sm:p-8 rounded-xl border shadow-sm">
           <h2 className="text-2xl font-headline font-semibold mb-6">Send a Message</h2>
           <ContactForm />
         </div>

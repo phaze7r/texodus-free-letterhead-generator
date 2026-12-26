@@ -86,3 +86,14 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+/* Touch screens: finger-sized targets, and 16px fields so iOS does not zoom in on focus. */
+@media (pointer: coarse) {
+  input:not([type='file']), textarea, select { font-size: 16px !important; }
+  button:not([role='switch']):not([role='checkbox']), [role='combobox'], input:not([type='file']):not([type='checkbox']), header a, footer a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  header a, footer a { display: inline-flex; align-items: center; }
+  [role='tablist'] { height: auto; }
+}

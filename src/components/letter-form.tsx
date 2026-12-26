@@ -51,7 +51,7 @@ export function LetterForm({ details, setDetails, signature, setSignature, handl
       </CardHeader>
       <CardContent className="px-0">
             <div className="space-y-6">
-                <div className="space-y-6 p-4 border rounded-lg">
+                <div className="space-y-6 p-3 sm:p-4 border rounded-lg">
                     <h3 className="font-medium">Company Details</h3>
                     <LogoUpload logo={details.companyLogo} setLogo={setLogo} />
                     <div className="space-y-2">
@@ -66,7 +66,7 @@ export function LetterForm({ details, setDetails, signature, setSignature, handl
 
                 <Separator />
 
-                <div className="space-y-4 p-4 border rounded-lg">
+                <div className="space-y-4 p-3 sm:p-4 border rounded-lg">
                   <h3 className="font-medium">Your Details (Sender)</h3>
                    <div className="space-y-2">
                     <Label htmlFor="employeeName">Your Name <span className="text-destructive">*</span></Label>
@@ -92,7 +92,7 @@ export function LetterForm({ details, setDetails, signature, setSignature, handl
 
                 <Separator />
 
-                <div className="space-y-4 p-4 border rounded-lg">
+                <div className="space-y-4 p-3 sm:p-4 border rounded-lg">
                   <h3 className="font-medium">Recipient Details</h3>
                    <div className="space-y-2">
                     <Label htmlFor="employerName">Recipient Name <span className="text-destructive">*</span></Label>
@@ -106,7 +106,7 @@ export function LetterForm({ details, setDetails, signature, setSignature, handl
 
                 <Separator />
                 
-                <div className="space-y-4 p-4 border rounded-lg">
+                <div className="space-y-4 p-3 sm:p-4 border rounded-lg">
                   <h3 className="font-medium">Page Design</h3>
                   <div className="flex flex-wrap items-center gap-2">
                     {(['classic', 'modern', 'minimal'] as const).map((design) => (
@@ -133,7 +133,7 @@ export function LetterForm({ details, setDetails, signature, setSignature, handl
                     onClick={handleDownload} 
                     disabled={isDownloading} 
                     size="lg" 
-                    className="w-full h-14 text-lg font-bold shadow-lg"
+                    className="w-full h-14 px-3 text-base sm:text-lg font-bold shadow-lg"
                 >
                     {isDownloading ? (
                         <Loader2 className="animate-spin mr-2" />

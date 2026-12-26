@@ -148,7 +148,7 @@ export function SignaturePad({ signature, setSignature, employeeName }: Signatur
     <div className="space-y-2">
       <Label>Your Signature</Label>
       <Card className="border-dashed">
-        <CardContent className="p-4 text-center">
+        <CardContent className="p-2 sm:p-4 text-center">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center h-48">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -157,7 +157,7 @@ export function SignaturePad({ signature, setSignature, employeeName }: Signatur
           ) : signature ? (
             <div className="relative group w-fit mx-auto">
               <Image src={signature} alt="Signature" width={200} height={100} className="mx-auto object-contain h-24" />
-              <div className="absolute -top-2 -right-2 flex flex-col gap-2 opacity-0 group-hover:opacity-100">
+              <div className="absolute -top-2 -right-2 flex flex-col gap-2 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100">
                 <Button
                     variant="destructive"
                     size="icon"
@@ -181,15 +181,17 @@ export function SignaturePad({ signature, setSignature, employeeName }: Signatur
           ) : (
             <Tabs defaultValue="draw" className="w-full">
                 <TabsList className='grid w-full grid-cols-3'>
-                    <TabsTrigger value="draw"><Pencil className="h-4 w-4 mr-2" /> Draw</TabsTrigger>
-                    <TabsTrigger value="type"><Sparkles className="h-4 w-4 mr-2" /> Type</TabsTrigger>
-                    <TabsTrigger value="upload"><Upload className="h-4 w-4 mr-2" /> Upload</TabsTrigger>
+                    <TabsTrigger value="draw"><Pencil className="hidden sm:block h-4 w-4 mr-2" /> Draw</TabsTrigger>
+                    <TabsTrigger value="type"><Sparkles className="hidden sm:block h-4 w-4 mr-2" /> Type</TabsTrigger>
+                    <TabsTrigger value="upload"><Upload className="hidden sm:block h-4 w-4 mr-2" /> Upload</TabsTrigger>
                 </TabsList>
                 <TabsContent value="draw" className="mt-4">
                     <div className="flex flex-col items-center justify-center space-y-2">
                         <SignatureCanvas
                             ref={sigCanvas}
                             penColor='#063970'
+                            // Phones resize the window when the address bar moves; keep the drawing.
+                            clearOnResize={false}
                             canvasProps={{ className: 'bg-white border rounded-md w-full h-[150px]' }}
                         />
                          <div className="flex gap-2">

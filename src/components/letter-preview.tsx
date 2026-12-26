@@ -1,80 +1,88 @@
 'use client';
 
-import { forwardRef } from 'react';
-import Image from 'next/image';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 
 import type { LetterDetails } from '@/lib/types';
-import { ScrollArea } from './ui/scroll-area';
+import { fillLetter } from '@/lib/letters';
+import { cn } from '@/lib/utils';
 
 interface LetterPreviewProps {
   details: LetterDetails;
   signature: string | null;
+  date: string;
 }
 
-export const LetterPreview = forwardRef<HTMLDivElement, LetterPreviewProps>(
-  ({ details, signature }, ref) => {
+// The letter is always laid out at A4 size (96 dpi) and only scaled down on screen,
+// so the PDF looks the same from a phone and a desktop.
+const WIDTH = 794;
+const HEIGHT = 1123;
 
-    return (
-      <div
-        ref={ref}
-        className="w-full h-full bg-white text-slate-900 overflow-hidden flex flex-col font-serif"
-      >
-        <ScrollArea className="flex-grow">
-          <div className="min-h-full flex flex-col p-6 md:p-12">
-            {/* Header */}
-            <header className="flex items-start justify-between pb-6 md:pb-8 border-b-2 border-primary gap-4">
-                <div className="flex items-start gap-8">
-                  {details.companyLogo && (
-                    <div className="flex-shrink-0">
-                      <Image
-                        src={details.companyLogo}
-                        alt="Company Logo"
-                        width={100}
-                        height={100}
-                        className="object-contain max-h-24 w-auto"
-                      />
-                    </div>
-                  )}
-                  <div className="flex flex-col justify-start">
-                    <h2 className="font-sans text-3xl md:text-4xl font-bold text-slate-900 leading-none">{details.companyName || "Your Company"}</h2>
-                    <p className="font-sans text-sm md:text-base text-slate-500 mt-3">{details.companyAddress || "123 Business Rd, Business City"}</p>
-                  </div>
-                </div>
-            </header>
-            
-            {/* Body */}
-            <main className="flex-grow pt-8 md:pt-10">
-              <div className="whitespace-pre-wrap leading-relaxed text-slate-800 font-sans text-sm md:text-base">
-                {details.letterBody
-                  .replace(/\[Recipient Name\]/g, details.employerName || "[Recipient Name]")
-                  .replace(/\[Recipient Designation\]/g, details.employerDesignation || "[Recipient Designation]")
-                  || "Start writing your letter body here."}
-              </div>
-            </main>
-          
-            {/* Footer */}
-            <footer className="pt-10 md:pt-12 mt-auto">
-              <div className='flex justify-between items-end'>
-                <div>
-                  {signature && (
-                    <div className="mb-4 h-16 md:h-20 w-36 md:w-48 relative">
-                        <Image src={signature} alt="Signature" fill style={{objectFit: 'contain', left: 0}} />
-                    </div>
-                  )}
-                  <p className="font-sans font-bold text-sm md:text-base">{details.employeeName || "Your Name"}</p>
-                  <p className="font-sans text-xs md:text-sm text-slate-500">{details.employeeTitle || "Your Title"}</p>
-                </div>
-                 <div className="text-right font-sans text-xs text-slate-500 space-y-1 flex-shrink-0">
-                  <p>{details.employeeEmail || "youremail@example.com"}</p>
-                  <p>{details.employeePhone || "(123) 456-7890"}</p>
-                  <p>{details.employeeWebsite || "www.your-website.com"}</p>
-                </div>
-              </div>
-            </footer>
-          </div>
-        </ScrollArea>
+// Plain <img> with max sizes: html2canvas does not honour object-fit.
+/* eslint-disable @next/next/no-img-element */
+export const LetterPreview = forwardRef<HTMLDivElement, LetterPreviewProps>(({ details, signature, date }, ref) => {
+  const box = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ scale: 1, height: HEIGHT });
+
+  useEffect(() => {
+    const observer = new ResizeObserver(() => {
+      const scale = Math.min(1, box.current!.clientWidth / WIDTH);
+      setSize({ scale, height: sheet.current!.offsetHeight * scale });
+    });
+    observer.observe(box.current!);
+    observer.observe(sheet.current!);
+    return () => observer.disconnect();
+  }, []);
+
+  const { design, accent } = details;
+  const modern = design === 'modern';
+  const minimal = design === 'minimal';
+
+  const logo = details.companyLogo && (
+    <img src={details.companyLogo} alt="Company logo" className="max-h-24 max-w-[180px] h-auto w-auto" />
+  );
+
+  return (
+    <div ref={box} className="w-full overflow-hidden" style={{ height: size.height }}>
+      <div ref={sheet} style={{ width: WIDTH, transform: `scale(${size.scale})`, transformOrigin: 'top left' }}>
+        <div ref={ref} className="flex flex-col bg-white text-slate-900 font-sans" style={{ width: WIDTH, minHeight: HEIGHT }}>
+          <header
+            className={cn('flex items-center gap-6 px-14', modern ? 'py-10 text-white' : 'pt-12 pb-8', minimal && 'flex-col text-center gap-3')}
+            style={modern ? { background: accent } : design === 'classic' ? { borderBottom: `3px solid ${accent}` } : undefined}
+          >
+            {logo && <div className={cn('flex-shrink-0', modern && 'bg-white rounded-md p-2')}>{logo}</div>}
+            <div className="min-w-0">
+              <h2 className="text-4xl font-bold leading-tight break-words" style={minimal ? { color: accent } : undefined}>
+                {details.companyName || 'Your Company'}
+              </h2>
+              <p className={cn('text-base mt-2', modern ? 'text-white/80' : 'text-slate-500')}>
+                {details.companyAddress || '123 Business Rd, Business City'}
+              </p>
+            </div>
+          </header>
+
+          <main className="flex-grow px-14 pt-10">
+            <div className="whitespace-pre-wrap break-words leading-relaxed text-slate-800 text-base">
+              {fillLetter(details, date) || 'Pick a template or start writing your letter here.'}
+            </div>
+          </main>
+
+          <footer className="flex justify-between items-end gap-6 px-14 pt-12 pb-12">
+            <div>
+              {signature && <img src={signature} alt="Signature" className="mb-3 max-h-20 max-w-[200px] h-auto w-auto" />}
+              <p className="font-bold">{details.employeeName || 'Your Name'}</p>
+              <p className="text-sm text-slate-500">{details.employeeTitle || 'Your Title'}</p>
+            </div>
+            <div className="text-right text-xs text-slate-500 space-y-1">
+              <p>{details.employeeEmail || 'youremail@example.com'}</p>
+              <p>{details.employeePhone || '(123) 456-7890'}</p>
+              <p>{details.employeeWebsite || 'www.your-website.com'}</p>
+            </div>
+          </footer>
+          {modern && <div style={{ height: 10, background: accent }} />}
+        </div>
       </div>
-    );
-  }
-);
+    </div>
+  );
+});
 LetterPreview.displayName = 'LetterPreview';

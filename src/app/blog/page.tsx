@@ -3,7 +3,7 @@ import { BlogList } from '@/components/blog-list'
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 
 export const metadata = {
-  title: 'Blog - TexHead Free Letterhead Generator',
+  title: 'Blog - Texodus Free Letterhead Generator',
   description: 'Read the latest tips and guides on creating professional letterheads and business branding.',
 }
 

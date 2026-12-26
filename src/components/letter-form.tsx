@@ -23,8 +23,8 @@ const SignaturePad = dynamic(() => import('./signature-pad').then(mod => mod.Sig
 
 
 import { Button } from './ui/button';
-import { Download, Loader2, RefreshCw } from 'lucide-react';
-import { placeholderTemplates } from '@/lib/placeholders';
+import { Download, Loader2 } from 'lucide-react';
+import { TemplatePicker } from './template-picker';
 
 interface LetterFormProps {
   details: LetterDetails;
@@ -43,16 +43,6 @@ export function LetterForm({ details, setDetails, signature, setSignature, handl
   const setLogo = (logo: string | null) => {
     setDetails(prev => ({ ...prev, companyLogo: logo }));
   }
-
-  const handleRegen = () => {
-    const randomTemplate = placeholderTemplates[Math.floor(Math.random() * placeholderTemplates.length)];
-    setDetails(prev => ({ 
-      ...prev, 
-      employerName: randomTemplate.employerName,
-      employerDesignation: randomTemplate.employerDesignation,
-      letterBody: randomTemplate.letterBody 
-    }));
-  };
 
   return (
     <Card className='border-none shadow-none'>
@@ -116,15 +106,26 @@ export function LetterForm({ details, setDetails, signature, setSignature, handl
 
                 <Separator />
                 
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="letterBody">Letter Body <span className="text-destructive">*</span></Label>
-                    <Button variant="ghost" size="sm" onClick={handleRegen} className="h-8 text-xs flex items-center gap-1 hover:bg-primary/10">
-                      <RefreshCw className="h-3 w-3" />
-                      Shuffle Template Versions
-                    </Button>
+                <div className="space-y-4 p-4 border rounded-lg">
+                  <h3 className="font-medium">Page Design</h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(['classic', 'modern', 'minimal'] as const).map((design) => (
+                      <Button key={design} type="button" size="sm" className="capitalize" aria-pressed={details.design === design}
+                        variant={details.design === design ? 'default' : 'outline'}
+                        onClick={() => setDetails(prev => ({ ...prev, design }))}>
+                        {design}
+                      </Button>
+                    ))}
+                    <Label htmlFor="accent" className="ml-auto">Accent</Label>
+                    {/* Modern prints white text on the accent, so pick a dark one there. */}
+                    <input id="accent" name="accent" type="color" value={details.accent} onChange={handleChange} className="h-9 w-12 rounded border bg-transparent" />
                   </div>
-                  <Textarea id="letterBody" name="letterBody" value={details.letterBody} onChange={handleChange} rows={10} placeholder="Type your letter content here... Use [Recipient Name] as a placeholder." required />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="letterBody">Letter Body <span className="text-destructive">*</span></Label>
+                  <TemplatePicker body={details.letterBody} onPick={(letterBody) => setDetails(prev => ({ ...prev, letterBody }))} />
+                  <Textarea id="letterBody" name="letterBody" value={details.letterBody} onChange={handleChange} rows={10} placeholder="Type your letter content here... [Recipient Name], [Company Name] and [Date] fill in automatically." required />
                 </div>
                 
                 <SignaturePad signature={signature} setSignature={setSignature} employeeName={details.employeeName} />

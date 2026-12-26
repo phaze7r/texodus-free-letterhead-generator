@@ -9,6 +9,7 @@ import { LetterPreview } from '@/components/letter-preview';
 import { Button } from '@/components/ui/button';
 import { Download, Loader2 } from 'lucide-react';
 import type { LetterDetails } from '@/lib/types';
+import { fillLetter, unfilled } from '@/lib/letters';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { getSiteSettings, type SiteSettings } from '@/lib/content';
 import { supabase } from '@/lib/supabase';
@@ -27,6 +28,8 @@ const initialDetails: LetterDetails = {
   employeeWebsite: '',
   employerName: '',
   employerDesignation: '',
+  design: 'classic',
+  accent: '#30363E',
 };
 
 export default function LetterGeneratorPage() {
@@ -38,7 +41,11 @@ export default function LetterGeneratorPage() {
   // Fetch stats on client side or pass as prop
   const [settings, setSettings] = useState<SiteSettings | null>(null);
 
+  // Set in the browser: a date rendered at build time would go stale.
+  const [date, setDate] = useState('');
+
   useEffect(() => {
+    setDate(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }));
     getSiteSettings().then(setSettings).catch(console.error);
   }, []);
 
@@ -77,6 +84,16 @@ export default function LetterGeneratorPage() {
       return;
     }
 
+    const brackets = unfilled(fillLetter(details, date));
+    if (brackets.length) {
+      toast({
+        variant: 'destructive',
+        title: 'Finish your letter',
+        description: `Replace these first: ${brackets.join(', ')}`,
+      });
+      return;
+    }
+
     const element = letterRef.current;
     if (!element) return;
     
@@ -100,10 +117,11 @@ export default function LetterGeneratorPage() {
             scale: 3,
             useCORS: true,
             backgroundColor: '#ffffff',
-            height: element.scrollHeight,
+            // Capture at full A4 size, not the scaled-down preview.
+            onclone: (_, clone) => { clone.parentElement!.style.transform = 'none'; },
         });
 
-        const imgData = canvas.toDataURL('image/png');
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
         
         const pdf = new jsPDF({
             orientation: 'portrait',
@@ -126,7 +144,7 @@ export default function LetterGeneratorPage() {
         const xOffset = (pdfWidth - finalWidth) / 2;
         const yOffset = 0;
 
-        pdf.addImage(imgData, 'PNG', xOffset, yOffset, finalWidth, finalHeight);
+        pdf.addImage(imgData, 'JPEG', xOffset, yOffset, finalWidth, finalHeight);
         pdf.save('letterhead.pdf');
     } catch (error) {
         console.error("Failed to generate PDF", error);
@@ -164,8 +182,8 @@ export default function LetterGeneratorPage() {
                 />
               </div>
               <div className="md:col-span-3 flex justify-center md:justify-start">
-                <div className="w-full max-w-full md:max-w-3xl aspect-[210/297] shadow-lg">
-                    <LetterPreview ref={letterRef} details={details} signature={signature} />
+                <div className="w-full min-w-0 max-w-full md:max-w-3xl shadow-lg">
+                    <LetterPreview ref={letterRef} details={details} signature={signature} date={date} />
                 </div>
               </div>
             </div>

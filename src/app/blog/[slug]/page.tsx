@@ -67,7 +67,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             "dateModified": post.updatedAt,
             "author": {
               "@type": "Organization",
-              "name": "TexHead"
+              "name": "Texodus"
             }
           })
         }}

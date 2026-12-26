@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: settings.metaTitle,
       description: settings.metaDescription,
       url: SITE_URL,
-      siteName: 'TexHead',
+      siteName: 'Texodus',
       locale: 'en_US',
       type: 'website',
     },
@@ -53,7 +53,7 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebApplication",
-              "name": "TexHead",
+              "name": "Texodus Letterhead Generator",
               "url": SITE_URL,
               "description": "Generate professional letterheads with ease. Fully customizable and download as PDF for free.",
               "applicationCategory": "BusinessApplication",

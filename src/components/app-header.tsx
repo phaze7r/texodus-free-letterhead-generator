@@ -1,6 +1,5 @@
 'use client';
 
-import { Logo } from '@/components/logo';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname } from 'next/navigation';
@@ -22,8 +21,7 @@ export function AppHeader() {
         <header className="bg-card border-b sticky top-0 z-20">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
                 <Link href="/" className="flex items-center gap-2">
-                    <Logo className="h-8 w-8 shrink-0"/>
-                    <span className="text-xl font-headline font-bold text-foreground">TexHead</span>
+                    <img src="/logo.png" alt="Texodus" width={105} height={34} />
                 </Link>
                 
                 {/* Desktop Nav */}
@@ -51,8 +49,7 @@ export function AppHeader() {
                             <div className="flex flex-col h-full">
                                 <div className="flex items-center justify-between border-b pb-4">
                                      <Link href="/" className="flex items-center gap-2" onClick={() => setIsMenuOpen(false)}>
-                                        <Logo className="h-8 w-8 shrink-0"/>
-                                        <span className="text-xl font-headline font-bold text-foreground">TexHead</span>
+                                        <img src="/logo.png" alt="Texodus" width={105} height={34} />
                                     </Link>
                                 </div>
                                 <nav className="flex flex-col gap-4 mt-8">

@@ -60,7 +60,8 @@ export function SignaturePad({ signature, setSignature, employeeName }: Signatur
     }
     setIsLoading(true);
     
-    setTimeout(() => {
+    // Canvas does not trigger a web font download by itself; fall back if it fails.
+    document.fonts.load("italic 50px Caveat").catch(() => []).then(() => {
         try {
             const canvas = document.createElement('canvas');
             const canvasWidth = 400;
@@ -110,7 +111,7 @@ export function SignaturePad({ signature, setSignature, employeeName }: Signatur
         } finally {
             setIsLoading(false);
         }
-    }, 50);
+    });
   }
 
   const handleClear = () => {

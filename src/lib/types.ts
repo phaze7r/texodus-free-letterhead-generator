@@ -10,4 +10,6 @@ export type LetterDetails = {
   employeeWebsite: string;
   employerName: string;
   employerDesignation: string;
+  design: 'classic' | 'modern' | 'minimal';
+  accent: string;
 };

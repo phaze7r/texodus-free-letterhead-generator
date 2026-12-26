@@ -33,7 +33,7 @@ export function CookieConsent() {
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <Card className="mx-auto max-w-4xl border-2 shadow-lg bg-white/95 backdrop-blur">
+      <Card className="mx-auto max-w-4xl border-2 shadow-lg bg-card/95 backdrop-blur">
         <CardContent className="p-4 md:p-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-start gap-4">

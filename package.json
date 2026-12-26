@@ -1,14 +1,13 @@
 {
-  "name": "nextn",
-  "version": "0.1.0",
+  "name": "texodus-letterhead",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack -p 9002",
     "build": "rm -rf .next out && next build && node scripts/write-redirects.mjs",
-    "preview": "wrangler dev",
-    "deploy": "npm run build && wrangler deploy",
-    "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "preview": "wrangler pages dev out",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test-letters.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^4.1.3",

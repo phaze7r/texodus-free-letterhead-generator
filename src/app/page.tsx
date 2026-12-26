@@ -56,6 +56,7 @@ export default function LetterGeneratorPage() {
 
   // Set in the browser: a date rendered at build time would go stale.
   const [date, setDate] = useState('');
+  const [optIn, setOptIn] = useState(false);
 
   useEffect(() => {
     setDate(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }));
@@ -115,6 +116,7 @@ export default function LetterGeneratorPage() {
                 employee_email: employeeEmail,
                 employee_website: employeeWebsite || null,
                 captcha,
+                marketing_opt_in: optIn,
             }))
             .then(({ error }) => { if (error) throw error; })
             .catch((error) => console.error('Failed to log letter:', error));
@@ -178,6 +180,8 @@ export default function LetterGeneratorPage() {
             isDownloading={isDownloading}
             onPickTemplate={pick}
             stillNeeded={stillNeeded}
+            optIn={optIn}
+            setOptIn={setOptIn}
           />
         </div>
         <div className="min-w-0 rounded-xl bg-muted p-3 sm:p-6">

@@ -10,6 +10,7 @@ export interface LetterLog {
   employeeName: string
   employeeEmail: string
   ipAddress: string | null
+  marketingOptIn: boolean
   createdAt: string
 }
 
@@ -82,7 +83,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     supabase()
       .from('generated_letters')
       .select(
-        'id, companyName:company_name, employeeName:employee_name, employeeEmail:employee_email, ipAddress:ip_address, createdAt:created_at'
+        'id, companyName:company_name, employeeName:employee_name, employeeEmail:employee_email, ipAddress:ip_address, marketingOptIn:marketing_opt_in, createdAt:created_at'
       )
       .order('created_at', { ascending: false })
       .limit(100),

@@ -28,6 +28,7 @@ export function LetterLogs({ logs }: LetterLogsProps) {
             <TableHead>Company</TableHead>
             <TableHead>User</TableHead>
             <TableHead>Email</TableHead>
+            <TableHead>Offers</TableHead>
             <TableHead>IP Address</TableHead>
             <TableHead className="text-right">Date</TableHead>
           </TableRow>
@@ -38,6 +39,7 @@ export function LetterLogs({ logs }: LetterLogsProps) {
               <TableCell className="font-medium">{log.companyName}</TableCell>
               <TableCell>{log.employeeName}</TableCell>
               <TableCell className="text-muted-foreground">{log.employeeEmail}</TableCell>
+              <TableCell>{log.marketingOptIn ? 'Yes' : 'No'}</TableCell>
               <TableCell className="font-mono text-xs">{log.ipAddress}</TableCell>
               <TableCell className="text-right">
                 {new Date(log.createdAt).toLocaleString()}

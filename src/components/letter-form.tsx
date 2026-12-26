@@ -22,6 +22,8 @@ interface LetterFormProps {
   isDownloading: boolean;
   onPickTemplate: (name: string) => void;
   stillNeeded: string[];
+  optIn: boolean;
+  setOptIn: (optIn: boolean) => void;
 }
 
 function Step({ n, title, done, children }: { n: number; title: string; done: boolean; children: React.ReactNode }) {
@@ -38,7 +40,7 @@ function Step({ n, title, done, children }: { n: number; title: string; done: bo
   );
 }
 
-export function LetterForm({ details, setDetails, signature, setSignature, handleDownload, isDownloading, onPickTemplate, stillNeeded }: LetterFormProps) {
+export function LetterForm({ details, setDetails, signature, setSignature, handleDownload, isDownloading, onPickTemplate, stillNeeded, optIn, setOptIn }: LetterFormProps) {
   const current = letterTemplates.find((t) => t.body === details.letterBody);
   const [group, setGroup] = useState(templateGroups[0]);
 
@@ -113,6 +115,12 @@ export function LetterForm({ details, setDetails, signature, setSignature, handl
       <Step n={5} title="Sign it" done={!!signature}>
         <SignaturePad signature={signature} setSignature={setSignature} employeeName={details.employeeName} />
       </Step>
+
+      {/* Unticked by default: only a tick is permission to email offers. */}
+      <label className="flex items-start gap-3 py-4 text-sm">
+        <input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-primary" />
+        <span>Email me offers from Texodus at the address above. Optional; reply to any email to stop.</span>
+      </label>
 
       {/* Stays on screen so the next thing to do is always visible. */}
       <div className="sticky bottom-0 z-10 space-y-2 border-t bg-card py-3">

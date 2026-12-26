@@ -4,7 +4,7 @@ const questions = [
   ['Is the letterhead generator really free?', 'Yes. You can make and download letters without paying or creating an account.'],
   ['What size is the PDF?', 'A4, ready to print or attach to an email. A letter longer than one page is scaled down to fit on it.'],
   ['Can I add my own logo and signature?', 'Yes. Upload your logo, then draw your signature, generate one from your name or upload an image of it.'],
-  ['What do you keep about my letter?', 'Cloudflare Turnstile checks that you are not a bot. When you download, we record the company name, your name, email and website, and your IP address, to count use and stop abuse. The text of your letter is not sent to us.'],
+  ['What do you keep about my letter?', 'Cloudflare Turnstile checks that you are not a bot. When you download, we record the company name, your name, email and website, and your IP address, to count use and stop abuse. We email you offers only if you tick the box for them. The text of your letter is not sent to us.'],
 ];
 
 export function HomeCopy() {

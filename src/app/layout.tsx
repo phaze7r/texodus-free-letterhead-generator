@@ -6,6 +6,7 @@ import { AppHeader } from '@/components/app-header';
 import { AppFooter } from '@/components/app-footer';
 import { getSiteSettings } from '@/lib/content';
 import { recordErrors } from '@/lib/record-errors';
+import { CookieConsent } from '@/components/cookie-consent';
 import { ScriptCheck } from '@/components/script-check';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -83,6 +84,7 @@ export default function RootLayout({
         </main>
         <AppFooter />
         <Toaster />
+        <CookieConsent />
         <ScriptCheck />
       </body>
     </html>

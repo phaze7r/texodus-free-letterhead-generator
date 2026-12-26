@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { Menu, X } from 'lucide-react';
+import { Github, Menu, X } from 'lucide-react';
+import { REPO_URL } from '@/lib/site';
 import { useState } from 'react';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
 
@@ -35,6 +36,11 @@ export function AppHeader() {
                     <Button asChild>
                         <Link href="/contact">Contact Us</Link>
                     </Button>
+                    <Button variant="ghost" size="icon" asChild>
+                        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub">
+                            <Github />
+                        </a>
+                    </Button>
                 </nav>
 
                 {/* Mobile Nav */}
@@ -51,7 +57,6 @@ export function AppHeader() {
                                 <div className="flex items-center justify-between border-b pb-4">
                                      <Link href="/" className="flex items-center gap-2" onClick={() => setIsMenuOpen(false)}>
                                         <img src="/logo.png" alt="Texodus" width={105} height={34} />
-                    <span className="text-xs sm:text-sm leading-tight font-headline font-bold text-foreground border-l pl-2">Letterhead Generator</span>
                                     </Link>
                                 </div>
                                 <nav className="flex flex-col gap-4 mt-8">
@@ -62,6 +67,11 @@ export function AppHeader() {
                                     ))}
                                     <Button asChild className="mt-4 w-full" onClick={() => setIsMenuOpen(false)}>
                                         <Link href="/contact">Contact Us</Link>
+                                    </Button>
+                                    <Button variant="outline" asChild className="w-full">
+                                        <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+                                            <Github /> Source on GitHub
+                                        </a>
                                     </Button>
                                 </nav>
                             </div>

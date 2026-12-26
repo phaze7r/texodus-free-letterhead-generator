@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Github } from 'lucide-react';
+import { REPO_URL } from '@/lib/site';
 
 const EMAIL = 'hello@texodus.tech';
 
@@ -18,6 +20,9 @@ export function AppFooter() {
                     <Link href="/blog" className="hover:text-foreground">Blog</Link>
                     <Link href="/contact" className="hover:text-foreground">Contact Us</Link>
                     <a href="https://texodus.tech" className="hover:text-foreground">texodus.tech</a>
+                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-foreground">
+                        <Github className="h-4 w-4" /> Source on GitHub
+                    </a>
                 </nav>
                 <div className="space-y-2">
                     <h2 className="font-semibold text-foreground">Get in touch</h2>

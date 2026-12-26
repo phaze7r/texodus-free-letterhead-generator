@@ -86,3 +86,5 @@ export const letterTemplates: LetterTemplate[] = [
     'Our records show that [Amount] for invoice [Invoice Number] was due on [Due Date] and is still open.',
     'If you have already paid, please ignore this letter. Otherwise we would be grateful for payment soon.'),
 ]
+
+export const templateGroups = [...new Set(letterTemplates.map((t) => t.group))]

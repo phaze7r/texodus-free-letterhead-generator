@@ -6,15 +6,27 @@ import html2canvas from 'html2canvas';
 
 import { LetterForm } from '@/components/letter-form';
 import { LetterPreview } from '@/components/letter-preview';
+import { LetterHero } from '@/components/letter-hero';
+import { useTemplatePick } from '@/components/use-template-pick';
 import { Button } from '@/components/ui/button';
 import { Download, Loader2 } from 'lucide-react';
 import type { LetterDetails } from '@/lib/types';
 import { fillLetter, unfilled } from '@/lib/letters';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { getSiteSettings, type SiteSettings } from '@/lib/content';
 import { supabase } from '@/lib/supabase';
 import { StatsBanner } from '@/components/stats-banner';
 import { useToast } from '@/hooks/use-toast';
+
+const requiredFields = [
+    { key: 'companyName', label: 'Company Name' },
+    { key: 'companyAddress', label: 'Company Address' },
+    { key: 'employeeName', label: 'Your Name' },
+    { key: 'employeeTitle', label: 'Your Title' },
+    { key: 'employeeEmail', label: 'Your Email' },
+    { key: 'letterBody', label: 'Letter Body' },
+    { key: 'employerName', label: 'Recipient Name' },
+    { key: 'employerDesignation', label: 'Recipient Designation' },
+];
 
 const initialDetails: LetterDetails = {
   companyName: '',
@@ -50,21 +62,18 @@ export default function LetterGeneratorPage() {
   }, []);
 
   const { toast } = useToast();
+  const { pick, dialog } = useTemplatePick(details.letterBody, (letterBody) => setDetails((prev) => ({ ...prev, letterBody })));
+
+  const missingFields = requiredFields.filter((field) => !details[field.key as keyof LetterDetails]);
+  const stillNeeded = [...missingFields.map((f) => f.label), ...(signature ? [] : ['Signature']), ...unfilled(fillLetter(details, date)).filter(() => !missingFields.length)];
+
+  function loadFromHero(name: string) {
+    pick(name);
+    document.getElementById('editor')!.scrollIntoView({ behavior: 'smooth' });
+  }
 
   const handleDownload = async () => {
     // Validation
-    const requiredFields = [
-      { key: 'companyName', label: 'Company Name' },
-      { key: 'companyAddress', label: 'Company Address' },
-      { key: 'employeeName', label: 'Your Name' },
-      { key: 'employeeTitle', label: 'Your Title' },
-      { key: 'employeeEmail', label: 'Your Email' },
-      { key: 'letterBody', label: 'Letter Body' },
-      { key: 'employerName', label: 'Recipient Name' },
-      { key: 'employerDesignation', label: 'Recipient Designation' },
-    ];
-
-    const missingFields = requiredFields.filter(field => !details[field.key as keyof LetterDetails]);
 
     if (missingFields.length > 0) {
       toast({
@@ -154,45 +163,36 @@ export default function LetterGeneratorPage() {
   };
 
   return (
-    <div className="container mx-auto px-3 sm:px-6 lg:px-8 py-6 md:py-12">
-      <div className="max-w-4xl mx-auto text-center mb-12 space-y-4">
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-foreground font-headline">
-            Free Online Letterhead Generator
-        </h1>
-        <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-            Create professional, customized business letterheads in minutes. 
-            Upload your logo, add your details, and download a print-ready PDF—completely for free.
-        </p>
-      </div>
+    <div className="container mx-auto px-3 sm:px-6 lg:px-8 py-8 md:py-14">
+      {dialog}
+      <LetterHero onUse={loadFromHero} />
 
-      <Card>
-          <CardHeader className="px-3 sm:px-6">
-              <CardTitle className="font-headline text-center md:text-left">Configure Your Letterhead</CardTitle>
-          </CardHeader>
-          <CardContent className="px-3 sm:px-6">
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-8 items-start">
-              <div className="md:col-span-2 min-w-0">
-                {/* On phones the preview sits below the long form. */}
-                <Button variant="outline" className="w-full mb-4 md:hidden" onClick={() => letterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-                  See preview
-                </Button>
-                <LetterForm
-                  details={details}
-                  setDetails={setDetails}
-                  signature={signature}
-                  setSignature={setSignature}
-                  handleDownload={handleDownload}
-                  isDownloading={isDownloading}
-                />
-              </div>
-              <div className="md:col-span-3 flex justify-center md:justify-start">
-                <div className="w-full min-w-0 max-w-full md:max-w-3xl shadow-lg">
-                    <LetterPreview ref={letterRef} details={details} signature={signature} date={date} />
-                </div>
-              </div>
+      <section id="editor" className="scroll-mt-24 rounded-xl border bg-card p-3 sm:p-6">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
+          <div className="md:col-span-2 min-w-0">
+            {/* On phones the preview sits below the long form. */}
+            <Button variant="outline" className="w-full mb-4 md:hidden" onClick={() => letterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+              See preview
+            </Button>
+            <LetterForm
+              details={details}
+              setDetails={setDetails}
+              signature={signature}
+              setSignature={setSignature}
+              handleDownload={handleDownload}
+              isDownloading={isDownloading}
+              onPickTemplate={pick}
+              stillNeeded={stillNeeded}
+            />
+          </div>
+          <div className="md:col-span-3 min-w-0">
+            {/* Stays in view while the form scrolls; narrow enough to fit the window's height. */}
+            <div className="md:sticky md:top-24 mx-auto w-full shadow-lg md:max-w-[calc((100vh-8rem)*0.707)]">
+              <LetterPreview ref={letterRef} details={details} signature={signature} date={date} />
             </div>
-          </CardContent>
-      </Card>
+          </div>
+        </div>
+      </section>
 
       {settings?.showCounter && (
         <StatsBanner total={settings.totalGenerated} />

@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -33,9 +33,11 @@ interface LetterFormProps {
   setSignature: React.Dispatch<React.SetStateAction<string | null>>;
   handleDownload: () => Promise<void>;
   isDownloading: boolean;
+  onPickTemplate: (name: string) => void;
+  stillNeeded: string[];
 }
 
-export function LetterForm({ details, setDetails, signature, setSignature, handleDownload, isDownloading }: LetterFormProps) {
+export function LetterForm({ details, setDetails, signature, setSignature, handleDownload, isDownloading, onPickTemplate, stillNeeded }: LetterFormProps) {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setDetails(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
@@ -46,10 +48,7 @@ export function LetterForm({ details, setDetails, signature, setSignature, handl
 
   return (
     <Card className='border-none shadow-none'>
-      <CardHeader className="px-0 pt-0">
-        <CardTitle className="font-headline">Letter Content</CardTitle>
-      </CardHeader>
-      <CardContent className="px-0">
+      <CardContent className="p-0">
             <div className="space-y-6">
                 <div className="space-y-6 p-3 sm:p-4 border rounded-lg">
                     <h3 className="font-medium">Company Details</h3>
@@ -123,7 +122,7 @@ export function LetterForm({ details, setDetails, signature, setSignature, handl
 
                 <div className="space-y-2">
                   <Label htmlFor="letterBody">Letter Body <span className="text-destructive">*</span></Label>
-                  <TemplatePicker body={details.letterBody} onPick={(letterBody) => setDetails(prev => ({ ...prev, letterBody }))} />
+                  <TemplatePicker body={details.letterBody} onPick={onPickTemplate} />
                   <Textarea id="letterBody" name="letterBody" value={details.letterBody} onChange={handleChange} rows={10} placeholder="Type your letter content here... [Recipient Name], [Company Name] and [Date] fill in automatically." required />
                 </div>
                 
@@ -142,6 +141,9 @@ export function LetterForm({ details, setDetails, signature, setSignature, handl
                     )}
                     Generate & Download PDF
                 </Button>
+                <p className="text-sm text-muted-foreground" aria-live="polite">
+                  {stillNeeded.length ? `Still needed: ${stillNeeded.join(', ')}` : 'Ready to download.'}
+                </p>
             </div>
       </CardContent>
     </Card>

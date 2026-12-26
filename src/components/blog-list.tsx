@@ -18,7 +18,7 @@ export function BlogList({ posts }: BlogListProps) {
   if (posts.length === 0) {
       return (
         <div className="text-center py-20">
-            <p className="text-slate-500 italic">No blog posts published yet. Stay tuned!</p>
+            <p className="text-muted-foreground">No blog posts published yet. Stay tuned!</p>
         </div>
       )
   }

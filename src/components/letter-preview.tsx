@@ -48,13 +48,18 @@ export const LetterPreview = forwardRef<HTMLDivElement, LetterPreviewProps>(({ d
   return (
     <div ref={box} className="w-full overflow-hidden" style={{ height: size.height }}>
       <div ref={sheet} style={{ width: WIDTH, transform: `scale(${size.scale})`, transformOrigin: 'top left' }}>
-        <div ref={ref} className="flex flex-col bg-white text-slate-900 font-sans" style={{ width: WIDTH, minHeight: HEIGHT }}>
+        <div ref={ref} className="flex flex-col bg-white text-slate-900 font-sans cursor-pointer"
+          // Click a part of the letter to jump to the field that changes it.
+          onClick={(e) => {
+            const field = (e.target as HTMLElement).closest<HTMLElement>('[data-field]')?.dataset.field;
+            if (field) document.getElementById(field)?.focus();
+          }} style={{ width: WIDTH, minHeight: HEIGHT }}>
           <header
             className={cn('flex items-center gap-6 px-14', modern ? cn('py-10', !pale && 'text-white') : 'pt-12 pb-8', minimal && 'flex-col text-center gap-3')}
             style={modern ? { background: accent } : design === 'classic' ? { borderBottom: `3px solid ${accent}` } : undefined}
           >
             {logo && <div className={cn('flex-shrink-0', modern && 'bg-white rounded-md p-2')}>{logo}</div>}
-            <div className="min-w-0">
+            <div className="min-w-0" data-field="companyName">
               <h2 className="text-4xl font-bold leading-tight break-words" style={minimal ? { color: accent } : undefined}>
                 {details.companyName || 'Your Company'}
               </h2>
@@ -64,7 +69,7 @@ export const LetterPreview = forwardRef<HTMLDivElement, LetterPreviewProps>(({ d
             </div>
           </header>
 
-          <main className="flex-grow px-14 pt-10">
+          <main className="flex-grow px-14 pt-10" data-field="letterBody">
             <div className="whitespace-pre-wrap break-words leading-relaxed text-slate-800 text-base">
               {fillLetter(details, date) || 'Pick a template or start writing your letter here.'}
             </div>
@@ -73,10 +78,10 @@ export const LetterPreview = forwardRef<HTMLDivElement, LetterPreviewProps>(({ d
           <footer className="flex justify-between items-end gap-6 px-14 pt-12 pb-12">
             <div>
               {signature && <img src={signature} alt="Signature" className="mb-3 max-h-20 max-w-[200px] h-auto w-auto" />}
-              <p className="font-bold">{details.employeeName || 'Your Name'}</p>
-              <p className="text-sm text-slate-500">{details.employeeTitle || 'Your Title'}</p>
+              <p className="font-bold" data-field="employeeName">{details.employeeName || 'Your Name'}</p>
+              <p className="text-sm text-slate-500" data-field="employeeTitle">{details.employeeTitle || 'Your Title'}</p>
             </div>
-            <div className="text-right text-xs text-slate-500 space-y-1">
+            <div className="text-right text-xs text-slate-500 space-y-1" data-field="employeeEmail">
               <p>{details.employeeEmail || 'youremail@example.com'}</p>
               {details.employeePhone && <p>{details.employeePhone}</p>}
               {details.employeeWebsite && <p>{details.employeeWebsite}</p>}

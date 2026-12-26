@@ -105,7 +105,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         </header>
 
         {post.featuredImage && (
-            <div className="relative aspect-video mb-12 rounded-2xl overflow-hidden shadow-xl ring-1 ring-white/10">
+            <div className="relative aspect-video mb-12 rounded-2xl overflow-hidden shadow-xl ring-1 ring-border">
                 <img 
                     src={post.featuredImage} 
                     alt={post.title}
@@ -114,16 +114,16 @@ export default async function BlogPostPage({ params }: PageProps) {
             </div>
         )}
 
-        <div className="prose prose-lg prose-invert prose-slate max-w-none 
+        <div className="prose prose-lg prose-slate max-w-none 
             prose-headings:text-foreground prose-headings:font-bold
             prose-a:text-primary prose-a:no-underline hover:prose-a:underline
             prose-img:rounded-xl prose-img:shadow-lg
             prose-strong:text-foreground
-            prose-blockquote:border-primary prose-blockquote:bg-white/5 prose-blockquote:py-1 prose-blockquote:rounded-r-lg">
+            prose-blockquote:border-primary prose-blockquote:bg-muted prose-blockquote:py-1 prose-blockquote:rounded-r-lg">
             <ReactMarkdown>{post.content}</ReactMarkdown>
         </div>
 
-        <hr className="my-16 border-white/10" />
+        <hr className="my-16 border-border" />
 
         <div className="bg-card rounded-2xl p-8 text-center space-y-4">
             <h2 className="text-2xl font-bold text-foreground">Need a professional letterhead?</h2>

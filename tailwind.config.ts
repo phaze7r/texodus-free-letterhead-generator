@@ -13,7 +13,7 @@ export default {
         sans: ['Inter', 'sans-serif'],
         serif: ['PT Serif', 'serif'],
         body: ['PT Sans', 'sans-serif'],
-        headline: ['Inter', 'sans-serif'],
+        headline: ['Jost', 'sans-serif'],
         code: ['monospace'],
       },
       colors: {

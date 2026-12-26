@@ -117,7 +117,6 @@ export function LetterForm({ details, setDetails, signature, setSignature, handl
                       </Button>
                     ))}
                     <Label htmlFor="accent" className="ml-auto">Accent</Label>
-                    {/* Modern prints white text on the accent, so pick a dark one there. */}
                     <input id="accent" name="accent" type="color" value={details.accent} onChange={handleChange} className="h-9 w-12 rounded border bg-transparent" />
                   </div>
                 </div>

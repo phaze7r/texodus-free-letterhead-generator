@@ -37,6 +37,9 @@ export const LetterPreview = forwardRef<HTMLDivElement, LetterPreviewProps>(({ d
   const { design, accent } = details;
   const modern = design === 'modern';
   const minimal = design === 'minimal';
+  // Dark heading on a pale accent, white on a dark one.
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16));
+  const pale = r * 0.299 + g * 0.587 + b * 0.114 > 150;
 
   const logo = details.companyLogo && (
     <img src={details.companyLogo} alt="Company logo" className="max-h-24 max-w-[180px] h-auto w-auto" />
@@ -47,7 +50,7 @@ export const LetterPreview = forwardRef<HTMLDivElement, LetterPreviewProps>(({ d
       <div ref={sheet} style={{ width: WIDTH, transform: `scale(${size.scale})`, transformOrigin: 'top left' }}>
         <div ref={ref} className="flex flex-col bg-white text-slate-900 font-sans" style={{ width: WIDTH, minHeight: HEIGHT }}>
           <header
-            className={cn('flex items-center gap-6 px-14', modern ? 'py-10 text-white' : 'pt-12 pb-8', minimal && 'flex-col text-center gap-3')}
+            className={cn('flex items-center gap-6 px-14', modern ? cn('py-10', !pale && 'text-white') : 'pt-12 pb-8', minimal && 'flex-col text-center gap-3')}
             style={modern ? { background: accent } : design === 'classic' ? { borderBottom: `3px solid ${accent}` } : undefined}
           >
             {logo && <div className={cn('flex-shrink-0', modern && 'bg-white rounded-md p-2')}>{logo}</div>}
@@ -55,7 +58,7 @@ export const LetterPreview = forwardRef<HTMLDivElement, LetterPreviewProps>(({ d
               <h2 className="text-4xl font-bold leading-tight break-words" style={minimal ? { color: accent } : undefined}>
                 {details.companyName || 'Your Company'}
               </h2>
-              <p className={cn('text-base mt-2', modern ? 'text-white/80' : 'text-slate-500')}>
+              <p className={cn('text-base mt-2', !modern ? 'text-slate-500' : pale ? 'text-slate-700' : 'text-white/80')}>
                 {details.companyAddress || '123 Business Rd, Business City'}
               </p>
             </div>
@@ -75,8 +78,8 @@ export const LetterPreview = forwardRef<HTMLDivElement, LetterPreviewProps>(({ d
             </div>
             <div className="text-right text-xs text-slate-500 space-y-1">
               <p>{details.employeeEmail || 'youremail@example.com'}</p>
-              <p>{details.employeePhone || '(123) 456-7890'}</p>
-              <p>{details.employeeWebsite || 'www.your-website.com'}</p>
+              {details.employeePhone && <p>{details.employeePhone}</p>}
+              {details.employeeWebsite && <p>{details.employeeWebsite}</p>}
             </div>
           </footer>
           {modern && <div style={{ height: 10, background: accent }} />}

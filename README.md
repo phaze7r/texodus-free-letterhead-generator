@@ -69,7 +69,7 @@ Free Supabase projects pause after about a week without activity. Restore it fro
 
 ## Contributing
 
-1. Fork, branch from `main`, and use your own Supabase project (see below). Never point development at someone else's: every download is logged.
+1. Fork, branch from `main`, and use your own Supabase project (see "Deploy for free" above). Never point development at someone else's: every download is logged.
 2. Before opening a pull request, run `npm test`, `npm run typecheck` and `npm run build`. The build ignores type errors, so `typecheck` matters.
 3. **New template:** add an entry to `src/lib/letters.ts`. `[Recipient Name]`, `[Recipient Designation]`, `[Company Name]`, `[Your Name]`, `[Your Title]` and `[Date]` fill in automatically; any other `[bracket]` must be replaced by the user before download.
 4. **New page design:** add it to `LetterDetails['design']`, the buttons in `letter-form.tsx` and the styles in `letter-preview.tsx`. Then download a PDF and check it; the preview is not proof.

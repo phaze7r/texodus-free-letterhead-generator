@@ -2,6 +2,11 @@ import { ContactForm } from '@/components/contact-form';
 import { Mail, MessageSquare, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+export const metadata = {
+  title: 'Contact - Texodus Letterhead Generator',
+  description: 'Ask a question about the free Texodus letterhead generator by form, email, phone or WhatsApp.',
+};
+
 export default function ContactPage() {
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">

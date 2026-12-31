@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: settings.metaDescription,
     metadataBase: new URL(SITE_URL),
     alternates: {
-      canonical: '/',
+      canonical: './', // resolves to each page's own path
     },
     openGraph: {
       title: settings.metaTitle,
